@@ -27,7 +27,8 @@ describe('bar chart', () => {
     expect(applied).toHaveTextContent('63% moved on');
     const bars = list.querySelectorAll<HTMLElement>('.bg-chart-1');
     expect(bars).toHaveLength(1);
-    expect(bars[0]!.style.width).toBe('max(2px, 1 * (100% - 5.5rem))');
+    // The largest bar takes the whole track; jsdom writes `calc((100% - 5.5rem) * 1)` in its simplest form.
+    expect(bars[0]!.style.width).toBe('max(2px, 100% - 5.5rem)');
     // The zero keeps the bar's line, with its value on it after an invisible stub: no drawn bar.
     const stub = hired!.querySelector<HTMLElement>('.bg-transparent')!;
     expect(stub.style.width).toBe('2px');
