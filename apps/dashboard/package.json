@@ -22,7 +22,7 @@
     "@screenhire/ui": "workspace:*"
   },
   "devDependencies": {
-    "@iconify-json/lucide": "1.2.150",
+    "@iconify-json/lucide": "1.2.163",
     "@internationalized/date": "^3.12.0",
     "@sveltejs/adapter-static": "^4.0.1",
     "@sveltejs/kit": "^3.1.1",
