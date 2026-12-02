@@ -80,6 +80,14 @@ public sealed partial class EmailTemplates
     /// <summary>Enough for any email a person writes; a loop that would run longer stops with an error.</summary>
     private const int MaxSteps = 10_000;
 
+    /// <summary>
+    /// Far past any real email (a body is at most 20,000 characters before its variables), so a filter that repeats text
+    /// stops with an error instead of growing without bound. Fluid's security guide asks for both limits on untrusted text.
+    /// </summary>
+    private const int MaxOutputSize = 200_000;
+
+    private const int MaxCollectionSize = 1_000;
+
     /// <summary>The variables every template may use. <c>reason</c> is the rejection email's alone.</summary>
     public static IReadOnlyList<EmailTemplateVariable> Variables { get; } =
     [
@@ -162,7 +170,12 @@ public sealed partial class EmailTemplates
     private static readonly HtmlParser HtmlParser = new();
 
     private readonly FluidParser parser = new();
-    private readonly TemplateOptions options = new() { MaxSteps = MaxSteps, StrictFilters = true };
+    private readonly TemplateOptions options = new TemplateOptionsBuilder()
+        .WithMaxSteps(MaxSteps)
+        .WithMaxOutputSize(MaxOutputSize)
+        .WithMaxCollectionSize(MaxCollectionSize)
+        .WithStrictFilters()
+        .Build();
     private readonly FrozenDictionary<string, EmailTemplateContent> defaults;
 
     public EmailTemplates() =>
@@ -289,7 +302,8 @@ public sealed partial class EmailTemplates
             {
                 Render(content, "preview@example.com", EmailTemplateModel.Sample("Organization"));
             }
-            catch (Exception exception) when (exception is InvalidOperationException or FluidException or ArgumentException)
+            catch (Exception exception) when (exception is InvalidOperationException or FluidException or LiquidException or ArgumentException
+                or InsufficientExecutionStackException)
             {
                 // A fixed message: the exception's own text is the engine's, not something to show (dotnet-api.md).
                 problems.Add(new("body", "The template does not render. Simplify the last change and try again."));

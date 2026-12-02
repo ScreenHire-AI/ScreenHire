@@ -267,6 +267,31 @@ public sealed class EmailTemplatesTests
         Templates.Validate(null, new("{{ " + new string('(', 190), "Body")).Should().Contain(p => p.Field == "subject");
     }
 
+    // A filter given arguments it does not take parses but throws as it runs (Fluid 3). Validate reports it, so it never
+    // reaches a send.
+    [Theory]
+    [InlineData("{{ firstName | upcase: 1 }}")]
+    [InlineData("{{ firstName | truncate: 5, \"...\", 3 }}")]
+    public void A_filter_given_the_wrong_arguments_is_a_problem_not_a_crash(string body)
+    {
+        Templates.Validate(null, new("Hi", body)).Should().ContainSingle()
+            .Which.Message.Should().Be("The template does not render. Simplify the last change and try again.");
+    }
+
+    // The built-in interview emails say `if meetingLink != blank`: a missing, empty or spaces-only value leaves the line out.
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void A_blank_value_counts_as_blank(string? meetingLink)
+    {
+        var model = Sam with { ManageLink = "https://brightwater.careers.example.com/interviews/token", MeetingLink = meetingLink };
+
+        Templates.Render(EmailTemplateIds.InterviewConfirmation, "sam@example.com", model).TextBody.Should().NotContain("Join here");
+        Templates.Render(EmailTemplateIds.InterviewConfirmation, "sam@example.com", model with { MeetingLink = "https://meet.example.org/abc" })
+            .TextBody.Should().Contain("Join here");
+    }
+
     [Fact]
     public void The_subject_is_checked_too()
     {
