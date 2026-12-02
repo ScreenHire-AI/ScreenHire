@@ -856,6 +856,8 @@ public sealed class TemplateBuilderTests(E2EFixture fixture) : BrowserTest(fixtu
         await Expect(sheet.GetByRole(AriaRole.Button, new() { Name = "Action 1: ask" })).ToBeVisibleAsync();
         await Page.Keyboard.PressAsync("Escape");
         await Expect(sheet).ToBeHiddenAsync();
+        // The step picker's closed popover leaves the page with it, not only the screen.
+        await Expect(Page.GetByRole(AriaRole.Dialog)).ToHaveCountAsync(0);
         await ExpectNoProblemsAsync();
 
         // The focus is on the new automation. A plus on its line offers what a condition can check, and the one chosen opens the
