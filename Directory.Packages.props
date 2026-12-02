@@ -91,7 +91,7 @@
     <PackageVersion Include="Google.Apis.Auth" Version="1.78.0" />
   </ItemGroup>
   <ItemGroup Label="Service defaults">
-    <PackageVersion Include="Microsoft.Extensions.Http.Resilience" Version="10.11.1" />
+    <PackageVersion Include="Microsoft.Extensions.Http.Resilience" Version="11.0.1" />
     <PackageVersion Include="Microsoft.Extensions.ServiceDiscovery" Version="10.11.1" />
     <!-- The OpenTelemetry set stays below 1.21: OpenTelemetry.Api 1.21.0 floors System.Diagnostics.DiagnosticSource at
          11.0.0 on net10.0 (open-telemetry/opentelemetry-dotnet#8187). Move it with the .NET 11 upgrade, or once a release
