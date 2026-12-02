@@ -104,7 +104,10 @@ describe('whose key runs the AI check', () => {
     expect(screen.getByRole('radio', { name: /ScreenHire's key/ })).toBeChecked();
     expect(screen.queryByLabelText('API key')).not.toBeInTheDocument();
 
-    await fireEvent.click(screen.getByRole('button', { name: 'About the two keys' }));
+    const about = screen.getByRole('button', { name: 'About the two keys' });
+    // jsdom 31 matches :focus-visible for a click's focus, which opens the Info button and the click then closes it. A mouse click does not match it in a browser.
+    vi.spyOn(about, 'matches').mockReturnValue(false);
+    await fireEvent.click(about);
     expect(await screen.findByText(/provider handles this data under your own terms/)).toBeInTheDocument();
     expect(screen.getByText(/ScreenHire charges nothing for these calls/)).toBeInTheDocument();
 

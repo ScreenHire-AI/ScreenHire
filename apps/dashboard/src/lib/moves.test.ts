@@ -153,7 +153,7 @@ describe('confirming a move', () => {
     let opener: HTMLButtonElement | undefined;
     const posted = stubJob([email], async () => {
       await waitFor(() => expect(document.activeElement).toBe(opener));
-      // A browser drops the focus from a button it disables; jsdom keeps it, so the test drops it first.
+      // A browser drops the focus from a button it disables. jsdom 31 does too, but a task later, so the test drops it first.
       opener!.blur();
       opener!.disabled = true;
       setTimeout(() => (opener!.disabled = false), 20);

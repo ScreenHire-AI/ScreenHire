@@ -56,7 +56,10 @@ describe('question settings', () => {
     const question: Question = { id: 'licence', type: 'YesNo', label: 'Do you hold a licence?', knockout: { disqualifyingAnswer: false, reason: 'An old note' } };
     const { container } = render(QuestionSettings, { props: { question } });
 
-    await fireEvent.click(screen.getByRole('button', { name: 'About must-have answers' }));
+    const about = screen.getByRole('button', { name: 'About must-have answers' });
+    // jsdom 31 matches :focus-visible for a click's focus, which opens the Info button and the click then closes it. A mouse click does not match it in a browser.
+    vi.spyOn(about, 'matches').mockReturnValue(false);
+    await fireEvent.click(about);
     expect(await screen.findByText(/objective requirement only, such as the right to work or a licence\. Never AI use or an accommodation\./)).toBeInTheDocument();
     expect(screen.queryByRole('textbox')).toBeNull();
     expect(container.textContent).not.toMatch(/reject|An old note/i);
@@ -157,6 +160,7 @@ describe('a must-have in the form builder', () => {
   it('keeps the question open when Escape closes the Info button', async () => {
     await openQuestion();
     const info = screen.getByRole('button', { name: 'About must-have answers' });
+    vi.spyOn(info, 'matches').mockReturnValue(false);
     await fireEvent.click(info);
     expect(await screen.findByText(/objective requirement only/)).toBeInTheDocument();
 

@@ -10,6 +10,8 @@ describe('InfoButton', () => {
   it('opens its words on a click, and closes on Escape', async () => {
     render(InfoButton, { props: { label: 'About Email', text: 'Sends a message to each reviewer.' } });
     const button = screen.getByRole('button', { name: 'About Email' });
+    // A mouse click does not match :focus-visible in a browser. jsdom 31 matches it for any focus, so focus would open it and the click close it.
+    vi.spyOn(button, 'matches').mockReturnValue(false);
     expect(screen.queryByText('Sends a message to each reviewer.')).not.toBeInTheDocument();
 
     await fireEvent.click(button);
