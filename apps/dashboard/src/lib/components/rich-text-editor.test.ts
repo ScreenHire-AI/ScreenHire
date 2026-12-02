@@ -1,5 +1,5 @@
 import type { Editor } from '@tiptap/core';
-import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { preferences } from '#lib/preferences.svelte.js';
 import { isAllowedLink, isBlank, normalizeLinkUrl, tagLabel, withoutChipElements, withVariableChips } from '#lib/rich-text.js';
@@ -88,6 +88,7 @@ describe('rich text editor', () => {
 
     await fireEvent.click(screen.getByRole('button', { name: 'Link' }));
     const field = await screen.findByLabelText('Link address');
+    expect(within(screen.getByRole('dialog', { name: 'Link' })).getByLabelText('Link address')).toBe(field);
     await fireEvent.input(field, { target: { value: 'javascript:alert(1)' } });
     await fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
     expect(await screen.findByText('Enter a web address or an email address.')).toBeInTheDocument();

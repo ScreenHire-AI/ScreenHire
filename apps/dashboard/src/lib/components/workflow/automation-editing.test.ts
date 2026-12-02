@@ -210,6 +210,7 @@ describe('the sentence', () => {
     const edit = await sheet('Tag new people');
 
     await fireEvent.click(within(edit).getByRole('button', { name: 'Trigger: someone applies' }));
+    expect(await screen.findByRole('dialog', { name: 'Trigger' })).toBeInTheDocument();
     const options = (await screen.findAllByRole('option')).map((option) => option.textContent?.trim());
     expect(options).toEqual([
       'Someone applies',
@@ -668,6 +669,7 @@ describe('the Sentence and Rules tabs', () => {
     expect(JSON.stringify(draft().automations[0])).toBe(before);
 
     await fireEvent.click(first);
+    expect(await screen.findByRole('dialog', { name: 'Value for condition 1' })).toBeInTheDocument();
     const values = within(await screen.findByRole('listbox', { name: 'Value for condition 1' }));
     expect(values.getAllByRole('option').map((option) => option.textContent?.trim())).toEqual(['Clear', 'Review', 'Verify']);
     await fireEvent.click(values.getByRole('option', { name: 'Review' }));

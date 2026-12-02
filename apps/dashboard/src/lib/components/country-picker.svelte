@@ -84,7 +84,6 @@
       autocomplete="off"
       aria-invalid={invalid ? 'true' : undefined}
       aria-describedby={describedby}
-      aria-controls={open ? listId : undefined}
       oninput={(event) => (query = event.currentTarget.value)}
       onclick={() => (open = true)}
     >

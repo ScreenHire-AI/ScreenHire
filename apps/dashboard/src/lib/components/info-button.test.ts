@@ -14,6 +14,7 @@ describe('InfoButton', () => {
 
     await fireEvent.click(button);
     expect(await screen.findByText('Sends a message to each reviewer.')).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'About Email' })).toHaveTextContent('Sends a message to each reviewer.');
     await expectNoAxeViolations();
 
     await fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' });

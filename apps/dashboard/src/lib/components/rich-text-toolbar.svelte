@@ -191,6 +191,7 @@
       <Tooltip.Content>Link</Tooltip.Content>
     </Tooltip.Root>
     <Popover.Content
+      aria-label="Link"
       align="start"
       onCloseAutoFocus={(event) => {
         event.preventDefault();

@@ -723,7 +723,7 @@ describe('workflow builder', () => {
     await fireEvent.click(within(await screen.findByRole('dialog', { name: 'Phone screen' })).getByRole('link', { name: 'Edit in Automations' }));
     await vi.waitFor(() => expect(screen.getByRole('tab', { name: 'Automations' })).toHaveFocus());
     expect(screen.getByRole('tab', { name: 'Automations' })).toHaveAttribute('aria-selected', 'true');
-    expect(screen.queryByRole('dialog')).toBeNull();
+    await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 
   it("goes to the Automations tab from a card's automations chip: its one automation, or the stage's list of several", async () => {
@@ -845,6 +845,7 @@ describe('workflow graph in the builder', () => {
     renderViews('editor', 'automations');
 
     await fireEvent.click(node('Add a step to Tag screened'));
+    expect(await screen.findByRole('dialog', { name: 'Add a step to Tag screened' })).toBeInTheDocument();
     const kinds = (await screen.findAllByRole('option')).map((option) => option.textContent?.trim());
     expect(kinds).toContain('Ask a teammate to review');
     expect(kinds).not.toContain('Turn them down');
