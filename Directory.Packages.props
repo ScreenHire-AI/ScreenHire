@@ -112,7 +112,7 @@
     <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.1" />
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
     <PackageVersion Include="AwesomeAssertions" Version="9.6.0" />
-    <PackageVersion Include="Microsoft.Playwright" Version="1.63.0" />
+    <PackageVersion Include="Microsoft.Playwright" Version="1.65.2" />
     <!-- MIT. The .NET SignalR client, for the integration tests that connect to the real-time hub. -->
     <PackageVersion Include="Microsoft.AspNetCore.SignalR.Client" Version="$(DotNetVersion)" />
     <!-- Apache-2.0. The MCP client, for the integration tests that call /v1/mcp as an AI assistant would. -->
