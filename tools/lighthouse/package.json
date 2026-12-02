@@ -6,7 +6,7 @@
   "type": "module",
   "description": "Lighthouse and chrome-launcher for apps/marketing/scripts/lighthouse.mjs. Outside pnpm-workspace.yaml on purpose, so the workspace install does not link its 73 packages.",
   "dependencies": {
-    "chrome-launcher": "^1.2.2",
+    "chrome-launcher": "^1.2.3",
     "lighthouse": "^13.5.0"
   }
 }
