@@ -254,6 +254,19 @@ public sealed class EmailTemplatesTests
         problems.Should().ContainSingle().Which.Should().Match<EmailTemplateProblem>(p => p.Field == "body" && p.Message.Contains(problem));
     }
 
+    // Wording a member writes is parsed before any other check. Deep nesting inside the length caps once overflowed the
+    // parser's stack and ended the process (GHSA-jfv5-rwvg-3h3v, fixed in Fluid 2.41.2); it is now an ordinary problem.
+    [Fact]
+    public void Deeply_nested_wording_is_a_problem_not_a_crash()
+    {
+        var nestedIfs = string.Concat(Enumerable.Repeat("{% if candidateName %}", 2000));
+        Templates.Validate(null, new("Hi", nestedIfs)).Should().Contain(p => p.Field == "body");
+
+        Templates.Validate(null, new("Hi", "{{ " + new string('(', 5000))).Should().Contain(p => p.Field == "body");
+
+        Templates.Validate(null, new("{{ " + new string('(', 190), "Body")).Should().Contain(p => p.Field == "subject");
+    }
+
     [Fact]
     public void The_subject_is_checked_too()
     {

@@ -59,7 +59,7 @@
          for AI assistants signed in with an API key (docs/architecture/mcp-server.md). -->
     <PackageVersion Include="ModelContextProtocol.AspNetCore" Version="2.3.0" />
     <!-- Transactional email templates (Liquid). MIT; its dependencies Parlot (BSD-3-Clause) and TimeZoneConverter (MIT). -->
-    <PackageVersion Include="Fluid.Core" Version="2.40.0" />
+    <PackageVersion Include="Fluid.Core" Version="2.41.2" />
     <!-- Verification identity checks: phone validation and number type (Apache-2.0, a port of Google's libphonenumber) and
          MX lookups (DnsClient, Apache-2.0). -->
     <PackageVersion Include="libphonenumber-csharp" Version="9.0.41" />
