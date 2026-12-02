@@ -159,4 +159,60 @@ public sealed class RichTextTests
 
         ScreenHire.Domain.History.RichTextToPlain.Convert(canonical).Should().Be(RichText.ToPlainText(canonical));
     }
+
+    // Pasted SVG or MathML: the parser breaks out of foreign content on an HTML tag, and what is left of the wrapper goes,
+    // its code with it. Only the toolbar's own markup survives.
+    [Theory]
+    [InlineData("<svg><p>Hi</p></svg>", "<p>Hi</p>")]
+    [InlineData("<svg><a href=\"https://example.com\">Go</a></svg><p>After</p>", "<p>After</p>")]
+    [InlineData("<math><p>Hi</p></math>", "<p>Hi</p>")]
+    [InlineData("<math><mi>x</mi><b>Bold</b></math>", "<p><strong>Bold</strong></p>")]
+    [InlineData("<svg><script>alert(1)</script></svg><p>Hi</p>", "<p>Hi</p>")]
+    [InlineData("<svg><foreignObject><p>Inside</p></foreignObject></svg>", "")]
+    public void Svg_and_math_keep_nothing_but_plain_markup(string html, string expected)
+    {
+        RichText.Sanitize(html).Should().Be(expected);
+    }
+
+    [Theory]
+    [InlineData("<select><option>One</option><option>Two</option></select><p>Hi</p>", "<p>Hi</p>")]
+    [InlineData("<textarea><p>Hi</p></textarea><p>After</p>", "<p>After</p>")]
+    [InlineData("<style>p{color:red}</style><p>Hi</p>", "<p>Hi</p>")]
+    [InlineData("<noscript><p>Hi</p></noscript><p>After</p>", "<p>After</p>")]
+    [InlineData("<template><p>Hi</p></template><p>After</p>", "<p>After</p>")]
+    [InlineData("<body onload=\"alert(1)\"><p>Hi</p></body>", "<p>Hi</p>")]
+    [InlineData("<html lang=\"en\"><body class=\"x\"><p>Hi</p></body></html>", "<p>Hi</p>")]
+    public void Form_controls_code_and_document_wrappers_leave_only_the_prose(string html, string expected)
+    {
+        RichText.Sanitize(html).Should().Be(expected);
+    }
+
+    [Theory]
+    [InlineData("<p><a href=\"java	script:alert(1)\">Go</a></p>")]
+    [InlineData("<p><a href=\"jav&#x09;ascript:alert(1)\">Go</a></p>")]
+    [InlineData("<p><a href=\"&#106;avascript:alert(1)\">Go</a></p>")]
+    [InlineData("<p><a href=\" javascript:alert(1)\">Go</a></p>")]
+    public void A_disguised_script_address_is_not_a_link(string html)
+    {
+        RichText.Sanitize(html).Should().Be("<p>Go</p>");
+    }
+
+    // An angle bracket in an address is written escaped (AngleSharp 1.8.6, against mutation XSS), and sanitizing the result
+    // again changes nothing, so a saved description compares equal to itself.
+    [Fact]
+    public void An_angle_bracket_in_an_address_is_escaped_and_stays_so()
+    {
+        var once = RichText.Sanitize("<p><a href=\"https://example.com/?q=<script>\">Go</a></p>");
+
+        once.Should().Be("<p><a href=\"https://example.com/?q=&lt;script&gt;\" rel=\"nofollow noopener noreferrer\">Go</a></p>");
+        RichText.Sanitize(once).Should().Be(once);
+    }
+
+    [Fact]
+    public void Thousands_of_siblings_keep_every_one()
+    {
+        var wide = string.Concat(Enumerable.Repeat("<span>a</span><p>b</p>", 3000));
+
+        RichText.Sanitize(wide).Should().Be(string.Concat(Enumerable.Repeat("<p>a</p><p>b</p>", 3000)));
+    }
 }

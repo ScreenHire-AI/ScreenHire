@@ -106,19 +106,14 @@ public static partial class RichText
 
     private static HtmlSanitizer Create()
     {
-        var sanitizer = new HtmlSanitizer(new HtmlSanitizerOptions
-        {
-            // The toolbar's elements, and the synonyms Rename turns into them.
-            AllowedTags = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
-            {
-                "p", "br", "strong", "em", "h2", "h3", "ul", "ol", "li", "a", "b", "i", "h1", "h4", "h5", "h6",
-            },
-            AllowedAttributes = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "href" },
-            AllowedSchemes = AllowedSchemes,
-            UriAttributes = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "href" },
-            AllowedCssProperties = new HashSet<string>(StringComparer.OrdinalIgnoreCase),
-            AllowedAtRules = new HashSet<AngleSharp.Css.Dom.CssRuleType>(),
-        })
+        // Empty() starts every list empty, so a default a later release adds can never widen what is accepted.
+        var options = HtmlSanitizerOptions.Empty();
+        // The toolbar's elements, and the synonyms Rename turns into them.
+        options.AllowedTags.UnionWith(["p", "br", "strong", "em", "h2", "h3", "ul", "ol", "li", "a", "b", "i", "h1", "h4", "h5", "h6"]);
+        options.AllowedAttributes.Add("href");
+        options.AllowedSchemes.UnionWith(AllowedSchemes);
+        options.UriAttributes.Add("href");
+        var sanitizer = new HtmlSanitizer(options)
         {
             KeepChildNodes = true,
         };
