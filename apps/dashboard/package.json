@@ -31,7 +31,7 @@
     "@tanstack/svelte-query": "^6.3.5",
     "@tanstack/svelte-table": "^9.3.1",
     "@tanstack/svelte-virtual": "^3.13.47",
-    "@testing-library/jest-dom": "^7.0.1",
+    "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/svelte": "^5.4.2",
     "@tiptap/core": "3.32.0",
     "@tiptap/extension-list": "3.32.0",
