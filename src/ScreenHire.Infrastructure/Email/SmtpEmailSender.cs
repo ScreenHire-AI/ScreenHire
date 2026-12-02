@@ -1,3 +1,4 @@
+using MailKit;
 using MailKit.Net.Smtp;
 using MailKit.Security;
 using Microsoft.Extensions.Options;
@@ -43,7 +44,7 @@ public sealed class SmtpEmailSender(IOptions<SmtpEmailOptions> options) : IEmail
 
         mime.Body = body.ToMessageBody();
 
-        using var client = new SmtpClient();
+        await using var client = new SmtpClient();
         await client.ConnectAsync(settings.Server.Host, settings.Server.Port, SecureSocketOptions.Auto, cancellationToken);
         await client.SendAsync(mime, cancellationToken);
         await client.DisconnectAsync(quit: true, cancellationToken);

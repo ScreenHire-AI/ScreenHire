@@ -52,7 +52,7 @@
     <PackageVersion Include="Pgvector.EntityFrameworkCore" Version="0.3.0" />
     <PackageVersion Include="Scalar.AspNetCore" Version="2.21.0" />
     <PackageVersion Include="FluentValidation" Version="12.2.0" />
-    <PackageVersion Include="MailKit" Version="4.18.2" />
+    <PackageVersion Include="MailKit" Version="5.0.0" />
     <!-- Rich text (job descriptions, email bodies). MIT, as are its AngleSharp and AngleSharp.Css dependencies. -->
     <PackageVersion Include="HtmlSanitizer" Version="11.0.74" />
     <!-- Apache-2.0, as are ModelContextProtocol and ModelContextProtocol.Core it brings. The remote MCP server at /v1/mcp
