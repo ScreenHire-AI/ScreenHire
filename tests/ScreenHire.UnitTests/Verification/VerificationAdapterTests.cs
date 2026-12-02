@@ -113,6 +113,23 @@ public sealed class VerificationAdapterTests
         PhoneNumbersCheck.Inspect("not a number", "GB").Parsed.Should().BeFalse();
     }
 
+    // Odd ways of typing a phone (libphonenumber-csharp 9.0.42 to 9.0.44): each is read, never thrown on, and an extension
+    // leaves the number itself valid.
+    [Fact]
+    public void Unusual_phone_input_is_read_without_throwing()
+    {
+        PhoneNumbersCheck.Inspect("++0044 20 7946 0123", "GB").Should().BeEquivalentTo(
+            new PhoneInspection(true, true, "GB", PhoneLineType.FixedLine, "+442079460123"));
+        PhoneNumbersCheck.Inspect("tel:020-7946-0123;phone-context=foo-bar.com", "GB").Parsed.Should().BeTrue();
+        PhoneNumbersCheck.Inspect("+44 20 7946 0123 ext. 5", null).Should().BeEquivalentTo(
+            new PhoneInspection(true, true, "GB", PhoneLineType.FixedLine, "+442079460123"));
+
+        var superscript = () => PhoneNumbersCheck.Inspect("+44 20 7946 012³", null);
+        superscript.Should().NotThrow();
+        var tamilHundred = () => PhoneNumbersCheck.Inspect("+44 20 7946 0௱", null);
+        tamilHundred.Should().NotThrow();
+    }
+
     [Fact]
     public void Emails_normalise_without_their_plus_tag()
     {
