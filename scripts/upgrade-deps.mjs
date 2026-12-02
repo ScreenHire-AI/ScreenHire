@@ -80,7 +80,7 @@ const PROPERTY_GROUPS = { AspireVersion: 'aspire', DotNetVersion: 'dotnet' };
  * do collide.
  *
  * `agree` says what members' targets must share: `version` for a set published under one number, `minor` for a set
- * that tracks another's minors. The Aspire Community Toolkit's 13.6.0 targets Aspire 13.6, and `aspire.cli` and
+ * that tracks another's minors. The Aspire Community Toolkit's 17.0.0 targets Aspire 17.0, and `aspire.cli` and
  * `dotnet-ef` are the local tools of their groups (both `rollForward: false`).
  */
 const LOCKSTEP_GROUPS = [

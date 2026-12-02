@@ -9,8 +9,8 @@
 // treating Docker as the task's; the tag goes because Docker serves the whole machine, and the working directory moves
 // so the worktree folder can be deleted. Anything a task owns, a dev server for one, keeps its tag so Done stops it.
 //
-// Docker Desktop's launcher (this script) exits, so it is one of the processes the Aspire teardown note in
-// docs/process/board-pipeline.md ("Processes on the dev machine") describes.
+// Why Docker Desktop belongs to the machine and not to a task: docs/process/board-pipeline.md, "Processes on the dev
+// machine".
 //
 // Exits 0 once `docker info` answers, at once when it already does. Exits 1 if the engine does not answer within
 // three minutes, if Docker Desktop is not installed where expected, if the docker CLI is not on PATH, or on a platform

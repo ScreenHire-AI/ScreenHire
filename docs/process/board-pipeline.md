@@ -1,7 +1,7 @@
 ---
 type: Guide
 title: "Board pipeline (Kangentic)"
-description: "How a Kangentic task moves through Executing, Code Review, Testing and Merge: what each column runs, the outcome lines and the silent stall, notifications and unblocking, and processes on the dev machine (Aspire teardown, Docker Desktop, a gate stopped with TaskStop)."
+description: "How a Kangentic task moves through Executing, Code Review, Testing and Merge: what each column runs, the outcome lines and the silent stall, notifications and unblocking, and processes on the dev machine (Kangentic's Stop script, Docker Desktop, a gate stopped with TaskStop)."
 tags: [kangentic, pipeline, process]
 sources:
   - resource: kangentic.json
