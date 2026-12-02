@@ -87,7 +87,7 @@
   </ItemGroup>
   <ItemGroup Label="Job distribution">
     <!-- Apache-2.0, as are Google.Apis and Google.Apis.Core; Newtonsoft.Json is MIT. Service-account tokens for Google's Indexing API. -->
-    <PackageVersion Include="Google.Apis.Auth" Version="1.69.0" />
+    <PackageVersion Include="Google.Apis.Auth" Version="1.78.0" />
   </ItemGroup>
   <ItemGroup Label="Service defaults">
     <PackageVersion Include="Microsoft.Extensions.Http.Resilience" Version="10.10.0" />
