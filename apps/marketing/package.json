@@ -21,7 +21,7 @@
     "@screenhire/api-client": "workspace:*",
     "@screenhire/plans": "workspace:*",
     "@screenhire/ui": "workspace:*",
-    "astro": "^7.4.7",
+    "astro": "^7.4.14",
     "astro-og-canvas": "^0.13.3",
     "canvaskit-wasm": "^0.42.0"
   },
