@@ -7,7 +7,7 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <!-- Lets a version here override the one another package pulls in (none is pinned only for that today). -->
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
-    <AspireVersion>13.6.5</AspireVersion>
+    <AspireVersion>17.0.0</AspireVersion>
     <DotNetVersion>10.0.15</DotNetVersion>
   </PropertyGroup>
   <ItemGroup Label="Aspire">
@@ -20,13 +20,15 @@
     <PackageVersion Include="Aspire.Hosting.Azure.PostgreSQL" Version="$(AspireVersion)" />
     <PackageVersion Include="Aspire.Hosting.Azure.KeyVault" Version="$(AspireVersion)" />
     <PackageVersion Include="Aspire.Hosting.Testing" Version="$(AspireVersion)" />
-    <PackageVersion Include="Aspire.Npgsql.EntityFrameworkCore.PostgreSQL" Version="$(AspireVersion)" />
+    <!-- 17.0.0 ships only as a prerelease until Npgsql.EntityFrameworkCore.PostgreSQL has a stable .NET 11 build. It rejoins
+         $(AspireVersion) once a stable 17.x exists. -->
+    <PackageVersion Include="Aspire.Npgsql.EntityFrameworkCore.PostgreSQL" Version="13.6.5" />
     <PackageVersion Include="Aspire.Azure.Storage.Blobs" Version="$(AspireVersion)" />
     <!-- MIT. Loads the Key Vault's secrets into configuration at start (AddAzureKeyVaultSecrets), so a provider's secret
          is set in the vault and its absence leaves the provider hidden. -->
     <PackageVersion Include="Aspire.Azure.Security.KeyVault" Version="$(AspireVersion)" />
-    <!-- Community Toolkit hosting integrations version separately from Aspire; 13.6.1 needs Aspire.Hosting 13.6.4 or later. -->
-    <PackageVersion Include="CommunityToolkit.Aspire.Hosting.MailPit" Version="13.6.1" />
+    <!-- Community Toolkit hosting integrations version separately from Aspire; 17.0.0 targets Aspire.Hosting 17.0. -->
+    <PackageVersion Include="CommunityToolkit.Aspire.Hosting.MailPit" Version="17.0.0" />
   </ItemGroup>
   <ItemGroup Label="ASP.NET Core / EF Core">
     <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="$(DotNetVersion)" />

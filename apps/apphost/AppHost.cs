@@ -192,7 +192,7 @@ var appDatabase = builder.AddConnectionString("screenhire-app", ReferenceExpress
 // CiWorkflowTests fails when the two lists differ. Bump these tags with the Aspire and Community Toolkit packages.
 var storage = builder.AddAzureStorage("storage").RunAsEmulator(emulator =>
 {
-    emulator.WithImage("azure-storage/azurite", "3.35.0").WithImageRegistry("mcr.microsoft.com");
+    emulator.WithImage("azure-storage/azurite", "3.37.0").WithImageRegistry("mcr.microsoft.com");
     if (persistData)
     {
         emulator.WithDataVolume();
@@ -220,7 +220,9 @@ var deviceHashKey = builder.AddParameter(
 
 // The API's `http` launch profile only: its `https` profile would add a fixed https://localhost:7080 that nothing uses
 // and that collides when two stacks run side by side.
+#pragma warning disable CS0618 // AddProject is obsolete in Aspire 17; the legacy model stays (see ScreenHire.AppHost.csproj).
 var api = builder.AddProject<Projects.ScreenHire_Api>("api", launchProfileName: "http")
+#pragma warning restore CS0618
     .WithEndpoint("http", endpoint => endpoint.Port = PortFor("Api", 5080))
     .WaitFor(database)
     .WithReference(appDatabase)
@@ -265,7 +267,9 @@ var webhookSigningKey = builder.AddParameter(
     "webhook-signing-key", new GenerateParameterDefault { MinLength = 32, Special = false }, secret: true);
 api.WithEnvironment("ScreenHire__Webhooks__SigningKey", webhookSigningKey);
 
+#pragma warning disable CS0618 // AddProject is obsolete in Aspire 17; the legacy model stays (see ScreenHire.AppHost.csproj).
 var worker = builder.AddProject<Projects.ScreenHire_Worker>("worker")
+#pragma warning restore CS0618
     .WithReference(appDatabase)
     .WithEnvironment("ScreenHire__Webhooks__SigningKey", webhookSigningKey)
     // Automations send transactional email (application received, stage change) from the worker.

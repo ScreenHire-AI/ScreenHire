@@ -144,49 +144,12 @@ final message.
 The board runs on one Windows machine with Kangentic, every task's agent and their commands. Three things on it outlive
 or reach past the task that started them.
 
-### Aspire's teardown can kill unrelated processes
+### Kangentic's Stop script ends a parked task's stack
 
-Aspire 13.6 ships DCP 0.26.5, which stops each executable it started with `dcp stop-process-tree`. It builds that tree
-from recorded parent PIDs and checks only the root's start time, not that each child started after its parent.
-Windows reuses PIDs. So a process whose launcher has exited still records the old PID as its parent, and when Windows
-gives that PID to a process inside a tree DCP stops, DCP signals it, waits about 6 s and force-kills it, with
-everything under it. That is the likely cause of the two times Kangentic's terminal died with every tab seconds after
-a test teardown (2026-10-20 and 2026-10-21; inferred, not caught in the act).
-
-There is no launch route around it. On the owner's machine on 2026-10-21, Windows Terminal recorded a parent PID that
-a newer `grep.exe` held, and `explorer.exe` itself recorded a parent that no longer existed (its sign-in launcher
-exits). DCP walks descendants recursively, so a terminal opened from Explorer is exposed through Explorer, along with
-everything else on the desktop. Microsoft's CI hit the same walk with `winlogon.exe` and `csrss.exe`
-([microsoft/aspire#20567](https://github.com/microsoft/aspire/issues/20567)).
-
-What reduces it: `AppHostFixture` stops the app's own processes by identity before Aspire disposes the stack
-(`Process.Kill(entireProcessTree: true)` follows only children that started after their parent), so DCP has no app
-tree left to walk. Measured with DCP's debug log on 2026-10-21:
-
-| Teardown | Processes DCP walked without the pre-stop | With it |
-|---|---|---|
-| One integration test class (API and worker) | 7 (two `stop-process-tree` runs, two `docker events` watchers) | 2 |
-| The end-to-end suite (API, worker, careers) | 11 (three `stop-process-tree` runs, DCP's tunnel server and two `docker events` watchers) | 3 |
-
-DCP still walks its own watchers after its controller exits, and these still use DCP's stop: the integration tests
-that stop the worker and restart the API mid-run, `/preview stop`, Ctrl+C on `pnpm dev`, and a test host that dies.
-To see the walks, set `DCP_DIAGNOSTICS_LOG_LEVEL=debug` and `DCP_DIAGNOSTICS_LOG_FOLDER` before a test run and search
-the logs for `Stopping process tree`.
-
-The fix is upstream: DCP 0.27.0 skips a child born before its parent
-([microsoft/dcp#274](https://github.com/microsoft/dcp/issues/274),
-[microsoft/dcp#278](https://github.com/microsoft/dcp/pull/278)). No stable Aspire carries it yet: 13.6.2 still ships
-DCP 0.26.5, and only Aspire 17 (in preview) moves to 0.27. [microsoft/aspire#20579](https://github.com/microsoft/aspire/issues/20579) is open on the 13.6.x
-milestone with no backport yet. When the pinned Aspire ships DCP 0.27.0 or
-later (`dcp version` in `~/.aspire/versions/<version>/dcp/`), delete the fixture's pre-stop and this section.
-
-Kangentic's project Stop script (`stopScript` in `kangentic.json`) runs `dotnet aspire stop` for a parked task's stack,
-so it goes through DCP's stop with no pre-stop. That is on purpose. The fixture can stop the app's processes by identity
-because it holds each resource's PID and start time; a script would have to parse `dotnet aspire describe` for them and
-repeat the identity check, which is a second stopping path to keep right. The script replaces a `/preview stop` the
-agent would have run, so a stack still goes through DCP's stop about once. Checked by hand on 2026-11-01 with DCP
-0.26.5, not through a real pause: the script stopped this clone's isolated stack in under a second, left another
-worktree's stack running, and exited 0 with no stack up.
+Kangentic's project Stop script (`stopScript` in `kangentic.json`) runs `dotnet aspire stop` for a parked task's stack.
+It replaces a `/preview stop` the agent would have run. Checked by hand on 2026-11-01, not through a real pause: the
+script stopped this clone's isolated stack in under a second, left another worktree's stack running, and exited 0 with
+no stack up.
 
 Kangentic reads the setting from the project folder's `kangentic.json`, not the worktree's, so a change to the script
 takes effect once it is on `main` in the root checkout. After an idle or low-memory pause it runs the script only if

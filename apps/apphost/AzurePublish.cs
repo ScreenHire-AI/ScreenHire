@@ -20,7 +20,6 @@ using Azure.Provisioning.Storage;
 /// marketing site and the dashboard are static builds on Cloudflare Pages. No private endpoint, virtual network or
 /// dedicated workload profile: those switch Container Apps to Dedicated Plan Management (ADR-0007).
 /// </summary>
-#pragma warning disable ASPIREPROBES001 // Experimental, and the only way to put Container Apps probes in the generated Bicep.
 internal static class AzurePublish
 {
     public static void Build(IDistributedApplicationBuilder builder)
@@ -141,7 +140,9 @@ internal static class AzurePublish
         vault.AddSecret("email-reply-key-secret", "ScreenHire--Email--ReplyKey", Secret("email-reply-key"));
         vault.AddSecret("sendgrid-inbound-secret-secret", "ScreenHire--Email--SendGrid--InboundSecret", Secret("sendgrid-inbound-secret"));
 
+#pragma warning disable CS0618 // AddProject is obsolete in Aspire 17; the legacy model stays (see ScreenHire.AppHost.csproj).
         var api = builder.AddProject<Projects.ScreenHire_Api>("api")
+#pragma warning restore CS0618
             .WithReference(appDatabase)
             .WithReference(blobs)
             .WithRoleAssignments(storage, StorageRoles)
@@ -161,7 +162,9 @@ internal static class AzurePublish
                 Size(app, minReplicas: 1, maxReplicas: 1, cpu: 0.5, memory: "1Gi");
             });
 
+#pragma warning disable CS0618 // AddProject is obsolete in Aspire 17; the legacy model stays (see ScreenHire.AppHost.csproj).
         var worker = builder.AddProject<Projects.ScreenHire_Worker>("worker")
+#pragma warning restore CS0618
             .WithReference(appDatabase)
             .WithReference(blobs)
             .WithRoleAssignments(storage, StorageRoles)
