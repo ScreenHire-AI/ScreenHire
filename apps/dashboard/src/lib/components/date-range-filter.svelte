@@ -73,7 +73,7 @@
     <ChevronDownIcon aria-hidden="true" />
   </Popover.Trigger>
   <Popover.Content aria-label="Dates" align="start" collisionPadding={16} class="w-80 max-w-[calc(100vw-2rem)] p-1">
-    <div role="radiogroup" aria-label="Dates" class="flex flex-col">
+    <div role="radiogroup" aria-label="Date range" class="flex flex-col">
       {#each presets as days (days)}
         {@const range = preset(days)}
         {@const chosen = sameRange(value, range)}

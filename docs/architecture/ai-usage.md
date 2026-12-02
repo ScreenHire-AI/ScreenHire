@@ -39,7 +39,7 @@ key costs it nothing extra and never touches the credits. Every amount shown for
 
 ## Providers
 
-An organization's own model is one of six presets (`ModelPresets`). A preset fills in the address and the way the key is sent;
+An organization's own model is one of six presets (`ModelPresets`). A preset fills in the address, and every preset sends the key as a Bearer header;
 the person enters the key and the model. The model list is asked of the provider's own models endpoint when the person presses
 Load models, and no model name is kept in the code.
 

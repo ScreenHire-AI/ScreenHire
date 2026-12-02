@@ -831,7 +831,7 @@ Settings apply from the next application: an analysis already recorded is not re
 **Whose key runs the AI check (Settings > Integrations > AI model).** The consistency check runs on ScreenHire's key, billed at the provider's price plus a margin
 (`ScreenHire:Billing:Ai:Margin`, [billing.md](billing.md)), or on the organization's own key, which costs it nothing extra. The own
 key is one of six provider presets (`ModelPresets`): Anthropic, OpenAI, OpenRouter, Azure OpenAI, Google Gemini, and Other (any
-OpenAI-compatible address). A preset fills in the address and the way the key is sent; Azure OpenAI and Other take an address the
+OpenAI-compatible address). A preset fills in the address, and every preset sends the key as a Bearer header; Azure OpenAI and Other take an address the
 organization types. One model id serves both steps of the check. The page lists the provider's own models through
 `.../llm/models` (Anthropic `/v1/models`, the others `/models`) and takes a typed id when the provider offers no list (Azure lists
 base models, not the deployments a key calls); no model name is kept in the code. The own key's prices are optional and only
