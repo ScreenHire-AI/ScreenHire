@@ -70,8 +70,8 @@ can describe a route, an event or a tool the API lacks.
   record as a component, and the catalogue's sample as the example
   ([workflow engine](workflow-engine.md#webhook-subscriptions)).
 - **Scalar** (`Program.cs`) shows the public document, titled "ScreenHire API", with this deployment's API origin
-  (`DomainOptions.GetApiOrigin`) as its server, so the committed file holds no host. Its telemetry, fonts, agent and
-  MCP features stay off.
+  (`DomainOptions.GetApiOrigin`) as its server, so the committed file holds no host. Its telemetry, agent and MCP
+  features stay off, and from Scalar 3 it loads no web fonts.
 
 ## The MCP tools catalogue
 
