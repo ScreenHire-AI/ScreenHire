@@ -40,7 +40,9 @@ public sealed class ApiReferenceTests(ProductionApiFixture fixture) : IClassFixt
         reference.Content.Headers.ContentType?.MediaType.Should().Be("text/html");
         var page = await reference.Content.ReadAsStringAsync(cancellationToken);
         page.Should().Contain("\"telemetry\":false", "the public page sends Scalar no telemetry")
-            .And.Contain("\"withDefaultFonts\":false", "nor loads fonts from Scalar's CDN");
+            .And.Contain("\"withDefaultFonts\":false", "nor loads fonts from Scalar's CDN")
+            .And.Contain("\"agent\":{\"disabled\":true}", "nor offers Scalar's hosted AI chat on our API")
+            .And.Contain("\"mcp\":{\"disabled\":true}", "nor Scalar's hosted MCP server");
         // Scalar lists each document as a source, its url relative to the page.
         page.Should().Contain("\"url\":\"openapi/public.json\"", "the reference shows the public document, what a key can call");
         openApi.StatusCode.Should().Be(HttpStatusCode.OK);
