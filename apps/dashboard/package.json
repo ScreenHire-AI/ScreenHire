@@ -37,7 +37,7 @@
     "@tiptap/extension-list": "3.32.0",
     "@tiptap/pm": "3.32.0",
     "@tiptap/starter-kit": "3.32.0",
-    "@xyflow/svelte": "^1.7.0",
+    "@xyflow/svelte": "^1.7.1",
     "axe-core": "^4.14.1",
     "bits-ui": "^2.19.5",
     "clsx": "^2.1.1",
