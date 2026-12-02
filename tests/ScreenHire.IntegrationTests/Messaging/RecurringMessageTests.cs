@@ -6,6 +6,8 @@ using ScreenHire.Application.Jobs;
 using ScreenHire.Application.Messaging;
 using ScreenHire.Infrastructure.Persistence;
 using ScreenHire.Infrastructure.Tenancy;
+using Wolverine;
+using Wolverine.Runtime;
 using Wolverine.Runtime.Recurring;
 
 namespace ScreenHire.IntegrationTests.Messaging;
@@ -21,13 +23,12 @@ public sealed class RecurringMessageTests(AppHostFixture fixture)
         await using var worker = await MessagingHost.StartHandlerAsync(fixture, settings, [], cancellationToken, withRecurringSchedules: true);
         var schedules = worker.Services.GetRequiredService<IRecurringScheduleControl>();
 
-        // The scheduling agent writes the durable tracking row on its first pass after startup.
-        await WolverineStore.WaitUntilAsync(
-            async () => (await schedules.QueryAsync(cancellationToken)).Any(s => s.Name == nameof(ReportOpenJobs)),
-            "the ReportOpenJobs schedule to be tracked", cancellationToken);
-        var schedule = (await schedules.QueryAsync(cancellationToken)).Should().ContainSingle(s => s.Name == nameof(ReportOpenJobs)).Subject;
-        schedule.CronExpression.Should().Be("*/5 * * * *");
-        schedule.Paused.Should().BeFalse();
+        // A schedule under Wolverine's timer threshold (15 minutes) runs on a timer agent of its own and keeps no tracking
+        // row, so the registration is what says it is there.
+        var schedule = worker.Services.GetRequiredService<IWolverineRuntime>().Options.Schedules
+            .Should().ContainSingle(s => s.MessageType == typeof(ReportOpenJobs)).Subject;
+        schedule.Schedule.Expression.Should().Be("*/5 * * * *");
+        schedule.ExecutionPath.Should().Be(RecurringExecutionPath.Timer);
 
         // Run it now instead of waiting for the next five-minute mark; the cron cadence is untouched.
         await schedules.TriggerAsync(nameof(ReportOpenJobs), cancellationToken);

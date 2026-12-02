@@ -80,11 +80,11 @@
   </ItemGroup>
   <ItemGroup Label="Messaging">
     <!-- Wolverine (ADR-0008): MIT, as are its JasperFx, Weasel and Cronos dependencies; NewId is Apache-2.0. -->
-    <PackageVersion Include="WolverineFx" Version="6.51.1" />
-    <PackageVersion Include="WolverineFx.Postgresql" Version="6.51.1" />
-    <PackageVersion Include="WolverineFx.EntityFrameworkCore" Version="6.51.1" />
+    <PackageVersion Include="WolverineFx" Version="6.67.0" />
+    <PackageVersion Include="WolverineFx.Postgresql" Version="6.67.0" />
+    <PackageVersion Include="WolverineFx.EntityFrameworkCore" Version="6.67.0" />
     <!-- Roslyn for Wolverine's runtime handler code generation (TypeLoadMode.Dynamic); MIT, as is Microsoft.CodeAnalysis. -->
-    <PackageVersion Include="WolverineFx.RuntimeCompilation" Version="6.51.1" />
+    <PackageVersion Include="WolverineFx.RuntimeCompilation" Version="6.67.0" />
   </ItemGroup>
   <ItemGroup Label="Job distribution">
     <!-- Apache-2.0, as are Google.Apis and Google.Apis.Core; Newtonsoft.Json is MIT. Service-account tokens for Google's Indexing API. -->

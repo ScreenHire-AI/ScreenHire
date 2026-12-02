@@ -64,6 +64,13 @@ public sealed class MessagingSettings
     public TimeSpan WorkerPollingInterval { get; init; } = TimeSpan.FromMilliseconds(250);
 
     /// <summary>
+    /// How often each queue listener moves its due scheduled rows into the queue and deletes expired ones. Without it
+    /// that loop runs at the polling interval, which keeps an idle listener querying every 250 ms for rows that are
+    /// rare (the real-time queue's expired live updates).
+    /// </summary>
+    public TimeSpan QueueScheduledPollingInterval { get; init; } = TimeSpan.FromSeconds(1);
+
+    /// <summary>
     /// In-process retries after a handler throws. The listener holds the message while it waits, so keep these short.
     /// </summary>
     public TimeSpan[] RetryDelays { get; init; } = [TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(5), TimeSpan.FromSeconds(30)];
