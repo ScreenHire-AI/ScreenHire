@@ -1,5 +1,5 @@
 import MessageSquareIcon from '~icons/lucide/message-square';
-import { fireEvent, render, screen, within } from '@testing-library/svelte';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { expectNoAxeViolations } from '../../test-support/axe.js';
 import WithTooltips from '../../test-support/with-tooltips.svelte';
@@ -69,7 +69,7 @@ describe('relative time', () => {
     expect(document.getElementById(time.getAttribute('aria-describedby')!)).toHaveTextContent('Oct 20, 2026, 10:00 AM');
 
     await fireEvent.blur(time);
-    expect(tooltip()).toBeNull();
+    await waitFor(() => expect(tooltip()).toBeNull());
     await fireEvent.pointerDown(time);
     await fireEvent.pointerUp(time);
     await fireEvent.click(time);

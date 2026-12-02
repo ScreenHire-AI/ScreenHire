@@ -136,6 +136,7 @@ describe('tags page', () => {
     await fireEvent.pointerDown(hot!, { button: 0, pointerType: 'mouse' });
     expect(within(await screen.findByRole('menu')).queryByRole('menuitem', { name: 'Delete tag' })).toBeNull();
     await fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' });
+    await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
 
     await choose('Sr', 'Delete tag');
     const dialog = await screen.findByRole('dialog', { name: 'Delete the tag "Sr"?' });
