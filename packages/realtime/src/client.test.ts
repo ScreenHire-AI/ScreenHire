@@ -308,4 +308,21 @@ describe('RealtimeClient', () => {
     expect(client.status).toBe('disconnected');
     expect(timers).toEqual([]);
   });
+
+  // HTTP/2 sends no reason phrase, so a 401 is known by its status alone.
+  it('stops on a 401 with no status text from the real SignalR connection', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('', { status: 401, statusText: '' })));
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const timers: number[] = [];
+    const client = new RealtimeClient({
+      url: 'http://localhost:5080/v1/hubs/events',
+      setTimeout: (_callback, ms) => timers.push(ms),
+    });
+
+    await client.start();
+
+    expect(fetch).toHaveBeenCalledOnce();
+    expect(client.status).toBe('disconnected');
+    expect(timers).toEqual([]);
+  });
 });
