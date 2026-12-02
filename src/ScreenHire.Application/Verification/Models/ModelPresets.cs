@@ -15,10 +15,10 @@ public enum ModelProtocol
 /// <summary>How the key is sent.</summary>
 public enum ModelAuth
 {
-    /// <summary>Anthropic's <c>x-api-key</c> header.</summary>
-    XApiKey,
-
-    /// <summary>An <c>Authorization: Bearer</c> header, which every OpenAI-protocol provider here accepts for an API key.</summary>
+    /// <summary>
+    /// An <c>Authorization: Bearer</c> header. Every OpenAI-protocol provider here accepts one for an API key, and Anthropic's
+    /// SDK sends its key this way from version 13.
+    /// </summary>
     Bearer,
 }
 
@@ -45,7 +45,7 @@ public static class ModelPresets
 
     public static IReadOnlyList<ModelPreset> All { get; } =
     [
-        new(ModelProvider.Anthropic, ModelProtocol.Anthropic, ModelAuth.XApiKey, null, false, true),
+        new(ModelProvider.Anthropic, ModelProtocol.Anthropic, ModelAuth.Bearer, null, false, true),
         new(ModelProvider.OpenAi, ModelProtocol.OpenAi, ModelAuth.Bearer, "https://api.openai.com/v1", false, true),
         new(ModelProvider.OpenRouter, ModelProtocol.OpenAi, ModelAuth.Bearer, "https://openrouter.ai/api/v1", false, true),
         new(ModelProvider.AzureOpenAi, ModelProtocol.OpenAi, ModelAuth.Bearer, null, true, false),
