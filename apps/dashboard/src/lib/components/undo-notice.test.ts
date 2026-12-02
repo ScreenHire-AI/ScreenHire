@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/svelte';
-import { describe, expect, it, vi } from 'vitest';
+import { tick } from 'svelte';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { expectNoAxeViolations } from '../../test-support/axe.js';
-import { nothingHappensFor } from '../../test-support/quiet.js';
 import { UndoOffer } from '../undo.svelte.js';
 import UndoNotice from './undo-notice.svelte';
 
@@ -29,71 +29,102 @@ describe('undo notice', () => {
     await vi.waitFor(() => expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull());
   });
 
+  // The card's clock and the focus the notice gives Undo are both timers. On real time a busy machine could let the card
+  // go before a test had pointed at it or focused it, so these tests fake setTimeout and move the clock themselves, and
+  // Svelte's tick() renders each change. vi.waitFor would move a fake clock on every check, so they do not use it.
   describe('the clock', () => {
-    const shortOffer = () => new UndoOffer(250);
-    const undoButton = () => screen.findByRole('button', { name: 'Undo' });
+    const time = 250;
+    const shortOffer = () => new UndoOffer(time);
+    const undoButton = () => screen.queryByRole('button', { name: 'Undo' });
 
-    it('runs while Undo holds the focus it was given, so the card goes for someone who does nothing', async () => {
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    async function offered() {
       const offer = shortOffer();
       render(UndoNotice, { props: { offer } });
       offer.offer('Deleted "Weekly".', async () => null);
+      await tick();
+      return { offer, button: undoButton()! };
+    }
 
-      const button = await undoButton();
-      await vi.waitFor(() => expect(button).toHaveFocus());
-      await vi.waitFor(() => expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull(), { timeout: 1000 });
+    // The notice gives Undo the focus a moment after the card appears.
+    async function focusGiven(button: HTMLElement) {
+      vi.advanceTimersByTime(50);
+      await tick();
+      expect(button).toHaveFocus();
+    }
+
+    async function pass(milliseconds: number) {
+      vi.advanceTimersByTime(milliseconds);
+      await tick();
+    }
+
+    it('runs while Undo holds the focus it was given, so the card goes for someone who does nothing', async () => {
+      const { button } = await offered();
+      await focusGiven(button);
+
+      await pass(time);
+
+      expect(undoButton()).toBeNull();
     });
 
     it('moves focus to the page title when the focused Undo leaves with the card', async () => {
       const title = document.createElement('h1');
       title.tabIndex = -1;
       document.body.append(title);
-      const offer = shortOffer();
-      render(UndoNotice, { props: { offer } });
-      offer.offer('Deleted "Weekly".', async () => null);
+      try {
+        const { button } = await offered();
+        await focusGiven(button);
 
-      const button = await undoButton();
-      await vi.waitFor(() => expect(button).toHaveFocus());
-      await vi.waitFor(() => expect(title).toHaveFocus(), { timeout: 1000 });
-      title.remove();
+        await pass(time);
+        // The title takes the focus a moment after the card goes.
+        await pass(0);
+
+        expect(title).toHaveFocus();
+      } finally {
+        title.remove();
+      }
     });
 
     it('waits while the pointer is on the card, and starts again when it leaves', async () => {
-      const offer = shortOffer();
-      render(UndoNotice, { props: { offer } });
-      offer.offer('Deleted "Weekly".', async () => null);
-      const button = await undoButton();
+      const { button } = await offered();
+      const card = button.closest<HTMLElement>('[data-undo-notice]')!;
 
-      await fireEvent.pointerEnter(button.closest('[data-undo-notice]')!);
-      await nothingHappensFor(400, 'the offer to time out while the pointer is on the card');
-      expect(screen.getByRole('button', { name: 'Undo' })).toBeInTheDocument();
+      await fireEvent.pointerEnter(card);
+      await pass(time * 4);
+      expect(undoButton()).toBeInTheDocument();
 
-      await fireEvent.pointerLeave(button.closest('[data-undo-notice]')!);
-      await vi.waitFor(() => expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull(), { timeout: 1000 });
+      await fireEvent.pointerLeave(card);
+      await pass(time);
+      expect(undoButton()).toBeNull();
     });
 
     it('waits once the person moves focus to the card themselves', async () => {
-      const offer = shortOffer();
-      render(UndoNotice, { props: { offer } });
-      offer.offer('Deleted "Weekly".', async () => null);
-      const button = await undoButton();
-      await vi.waitFor(() => expect(button).toHaveFocus());
+      const { button } = await offered();
+      await focusGiven(button);
 
       button.blur();
       button.focus();
-      await nothingHappensFor(400, 'the offer to time out once the person has moved focus to the card');
+      await pass(time * 4);
 
-      expect(screen.getByRole('button', { name: 'Undo' })).toBeInTheDocument();
+      expect(undoButton()).toBeInTheDocument();
     });
+  });
 
-    it('closes on Escape', async () => {
-      const offer = new UndoOffer();
-      render(UndoNotice, { props: { offer } });
-      offer.offer('Deleted "Weekly".', async () => null);
+  it('closes on Escape', async () => {
+    const offer = new UndoOffer();
+    render(UndoNotice, { props: { offer } });
+    offer.offer('Deleted "Weekly".', async () => null);
 
-      await fireEvent.keyDown(await undoButton(), { key: 'Escape' });
+    await fireEvent.keyDown(await screen.findByRole('button', { name: 'Undo' }), { key: 'Escape' });
 
-      await vi.waitFor(() => expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull());
-    });
+    await vi.waitFor(() => expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull());
   });
 
   it('says why Undo failed', async () => {

@@ -939,6 +939,34 @@ describe('workflow graph in the builder', () => {
     expect(draft()).toEqual(workflow);
   });
 
+  // The dashboard sets only .dark on <html>, so a canvas left to read the system scheme would be dark inside a light app.
+  it("draws the canvas in the theme the person chose, not the operating system's", async () => {
+    const chosen = preferences.themeChoice;
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query.includes('dark'),
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      addListener: () => {},
+      removeListener: () => {},
+      onchange: null,
+      dispatchEvent: () => false,
+    }));
+    try {
+      preferences.setThemeChoice('light');
+      renderViews('editor', 'automations');
+      const canvas = document.querySelector<HTMLElement>('.svelte-flow')!;
+      expect(canvas).toHaveClass('light');
+      expect(canvas).not.toHaveClass('dark');
+
+      preferences.setThemeChoice('dark');
+      await waitFor(() => expect(canvas).toHaveClass('dark'));
+    } finally {
+      preferences.setThemeChoice(chosen);
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('pans to a node the keyboard focuses out of view, and leaves one a press focuses where it is, so its click lands', async () => {
     renderViews('editor', 'automations');
     const viewport = document.querySelector<HTMLElement>('.svelte-flow__viewport')!;
