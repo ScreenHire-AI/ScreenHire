@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "@astrojs/node": "^11.1.15",
-    "@astrojs/svelte": "^9.1.2",
+    "@astrojs/svelte": "^9.1.6",
     "@screenhire/api-client": "workspace:*",
     "@screenhire/telemetry": "workspace:*",
     "@screenhire/ui": "workspace:*",
