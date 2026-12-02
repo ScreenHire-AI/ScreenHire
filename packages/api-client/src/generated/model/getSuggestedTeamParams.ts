@@ -6,5 +6,5 @@
  */
 
 export type GetSuggestedTeamParams = {
-templateVersionId?: string;
+  templateVersionId?: string;
 };

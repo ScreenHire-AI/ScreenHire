@@ -6,6 +6,6 @@
  */
 
 export type CheckBrandingContrastParams = {
-brandColor?: string;
-secondColor?: string;
+  brandColor?: string;
+  secondColor?: string;
 };

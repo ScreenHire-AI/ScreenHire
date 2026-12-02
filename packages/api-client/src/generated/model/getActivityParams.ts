@@ -8,8 +8,8 @@ import type { ActivityKind } from './activityKind.ts';
 import type { ActivityScope } from './activityScope.ts';
 
 export type GetActivityParams = {
-scope?: ActivityScope;
-kinds?: ActivityKind[];
-before?: string;
-limit?: number;
+  scope?: ActivityScope;
+  kinds?: ActivityKind[];
+  before?: string;
+  limit?: number;
 };

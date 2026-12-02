@@ -6,6 +6,6 @@
  */
 
 export type GetHiringTemplateHistoryParams = {
-before?: string;
-limit?: number;
+  before?: string;
+  limit?: number;
 };

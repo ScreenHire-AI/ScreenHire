@@ -6,6 +6,6 @@
  */
 
 export type GetOrganizationRetentionHistoryParams = {
-before?: string;
-limit?: number;
+  before?: string;
+  limit?: number;
 };

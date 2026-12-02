@@ -8,12 +8,12 @@ import type { AiCallOutcome } from './aiCallOutcome.ts';
 import type { AiKeySource } from './aiKeySource.ts';
 
 export type ExportAiUsageCallsParams = {
-from?: string;
-to?: string;
-keySource?: AiKeySource;
-provider?: string;
-model?: string;
-outcome?: AiCallOutcome;
-check?: string;
-applicationId?: string;
+  from?: string;
+  to?: string;
+  keySource?: AiKeySource;
+  provider?: string;
+  model?: string;
+  outcome?: AiCallOutcome;
+  check?: string;
+  applicationId?: string;
 };

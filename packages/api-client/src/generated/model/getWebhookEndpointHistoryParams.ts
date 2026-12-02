@@ -6,6 +6,6 @@
  */
 
 export type GetWebhookEndpointHistoryParams = {
-before?: string;
-limit?: number;
+  before?: string;
+  limit?: number;
 };

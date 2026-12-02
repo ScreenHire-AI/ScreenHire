@@ -6,5 +6,5 @@
  */
 
 export type ListAiCreditDeductionsParams = {
-before?: string;
+  before?: string;
 };

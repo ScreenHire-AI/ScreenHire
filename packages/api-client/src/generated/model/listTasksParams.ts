@@ -8,6 +8,6 @@ import type { TaskScope } from './taskScope.ts';
 import type { TaskStatusFilter } from './taskStatusFilter.ts';
 
 export type ListTasksParams = {
-status?: TaskStatusFilter;
-scope?: TaskScope;
+  status?: TaskStatusFilter;
+  scope?: TaskScope;
 };

@@ -6,6 +6,6 @@
  */
 
 export type GetOrganizationVerificationSettingsHistoryParams = {
-before?: string;
-limit?: number;
+  before?: string;
+  limit?: number;
 };

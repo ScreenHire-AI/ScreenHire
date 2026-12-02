@@ -6,5 +6,5 @@
  */
 
 export type PreviewOrganizationRetentionParams = {
-months?: number;
+  months?: number;
 };

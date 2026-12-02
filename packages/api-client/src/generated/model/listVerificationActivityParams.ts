@@ -9,11 +9,11 @@ import type { CheckGroup } from './checkGroup.ts';
 import type { VerificationActivityOutcome } from './verificationActivityOutcome.ts';
 
 export type ListVerificationActivityParams = {
-from?: string;
-to?: string;
-group?: CheckGroup;
-keySource?: AiKeySource;
-outcome?: VerificationActivityOutcome;
-before?: string;
-limit?: number;
+  from?: string;
+  to?: string;
+  group?: CheckGroup;
+  keySource?: AiKeySource;
+  outcome?: VerificationActivityOutcome;
+  before?: string;
+  limit?: number;
 };

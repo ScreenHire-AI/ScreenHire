@@ -6,6 +6,6 @@
  */
 
 export type GetOrganizationBrandingHistoryParams = {
-before?: string;
-limit?: number;
+  before?: string;
+  limit?: number;
 };

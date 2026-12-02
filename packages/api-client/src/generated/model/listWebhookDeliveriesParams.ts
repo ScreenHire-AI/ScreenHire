@@ -6,5 +6,5 @@
  */
 
 export type ListWebhookDeliveriesParams = {
-limit?: number;
+  limit?: number;
 };

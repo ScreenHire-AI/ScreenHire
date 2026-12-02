@@ -6,7 +6,7 @@
  */
 
 export type GetFunnelApplicationsParams = {
-from?: string;
-to?: string;
-jobId?: string[];
+  from?: string;
+  to?: string;
+  jobId?: string[];
 };

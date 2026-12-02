@@ -8,9 +8,9 @@ import type { AiAssistanceLevel } from './aiAssistanceLevel.ts';
 import type { AuthenticityLevel } from './authenticityLevel.ts';
 
 export type ListVerificationApplicationsParams = {
-authenticity?: AuthenticityLevel;
-aiAssistance?: AiAssistanceLevel;
-jobId?: string;
-includeDismissed?: boolean;
-limit?: number;
+  authenticity?: AuthenticityLevel;
+  aiAssistance?: AiAssistanceLevel;
+  jobId?: string;
+  includeDismissed?: boolean;
+  limit?: number;
 };

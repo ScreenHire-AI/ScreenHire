@@ -6,7 +6,7 @@
  */
 
 export type GetAiUsageSummaryParams = {
-from?: string;
-to?: string;
-timeZone?: string;
+  from?: string;
+  to?: string;
+  timeZone?: string;
 };

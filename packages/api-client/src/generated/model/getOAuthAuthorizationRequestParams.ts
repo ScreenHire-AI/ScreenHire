@@ -6,11 +6,11 @@
  */
 
 export type GetOAuthAuthorizationRequestParams = {
-clientId?: string;
-redirectUri?: string;
-responseType?: string;
-scope?: string;
-resource?: string;
-codeChallenge?: string;
-codeChallengeMethod?: string;
+  clientId?: string;
+  redirectUri?: string;
+  responseType?: string;
+  scope?: string;
+  resource?: string;
+  codeChallenge?: string;
+  codeChallengeMethod?: string;
 };

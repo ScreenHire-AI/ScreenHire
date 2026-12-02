@@ -6,6 +6,6 @@
  */
 
 export type GetOrganizationHistoryParams = {
-before?: string;
-limit?: number;
+  before?: string;
+  limit?: number;
 };

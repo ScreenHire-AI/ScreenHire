@@ -21,7 +21,7 @@
   },
   "devDependencies": {
     "@tanstack/svelte-query": "^6.3.5",
-    "orval": "^8.43.0",
+    "orval": "^8.51.0",
     "svelte": "^5.57.2",
     "typescript": "~6.0.3",
     "vitest": "^5.1.2"
