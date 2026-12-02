@@ -24,7 +24,7 @@
     "orval": "^8.43.0",
     "svelte": "^5.57.2",
     "typescript": "~6.0.3",
-    "vitest": "^5.0.5"
+    "vitest": "^5.1.2"
   },
   "peerDependencies": {
     "@tanstack/svelte-query": "^6.3.5"
