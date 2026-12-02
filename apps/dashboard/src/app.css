@@ -95,7 +95,7 @@
   --xy-controls-box-shadow: none;
 }
 
-/* More specific than Svelte Flow's own rules, whose stylesheet loads after this one. Its labels are 10px there; the
+/* Unlayered, so it wins over Svelte Flow's own rules, which sit in its xyflow layer. Its labels are 10px there; the
    floor is 12px (design system section 4.1). */
 .svelte-flow .svelte-flow__edge-label,
 .svelte-flow .svelte-flow__edge-text {

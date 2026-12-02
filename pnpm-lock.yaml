@@ -113,8 +113,8 @@ importers:
         specifier: 3.35.1
         version: 3.35.1
       '@xyflow/svelte':
-        specifier: ^1.7.1
-        version: 1.7.1(svelte@5.57.2)
+        specifier: ^2.0.3
+        version: 2.0.3(svelte@5.57.2)
       axe-core:
         specifier: ^4.14.1
         version: 4.14.1
@@ -2111,13 +2111,15 @@ packages:
   '@webgpu/types@0.1.21':
     resolution: {integrity: sha512-pUrWq3V5PiSGFLeLxoGqReTZmiiXwY3jRkIG5sLLKjyqNxrwm/04b4nw7LSmGWJcKk59XOM/YRTUwOzo4MMlow==}
 
-  '@xyflow/svelte@1.7.1':
-    resolution: {integrity: sha512-dKyAJ8Thwu/zqjOtRDoGN1j1LGtK94B7vWQ7OgIiyQ06OscRXuSBJeH2xbVS5Sv52rq1uHBMUmkGDZH5mTlVOA==}
+  '@xyflow/svelte@2.0.3':
+    resolution: {integrity: sha512-W5hMPWsvw40YYXd66si+2i7B/G1KTj733mw+rxno0l2nD5PPA5sXXwK2IzGhj0u4SfrUNR/gPF2avNAT4EqP0g==}
+    engines: {node: '>=20'}
     peerDependencies:
       svelte: ^5.25.0
 
-  '@xyflow/system@0.0.84':
-    resolution: {integrity: sha512-96zfGFjH3oZ3T0MRdH4gJ0SlXuCIxbBuHVevZ4xry5UTxqjzjt010+LRdholgepq7jhrcaz1JNtzrETscwnkEA==}
+  '@xyflow/system@1.0.1':
+    resolution: {integrity: sha512-0vMyv9EbnV9lNe15USaIbBxJVuLF2awbzZNT+foIOd59Mpc2rw04oaozoms1TaSetTa376aHl7mJ/YNKqIoqJA==}
+    engines: {node: '>=20'}
 
   abort-controller@3.0.0:
     resolution: {integrity: sha512-h8lQ8tacZYnR3vNQTgibj+tODHI5/+l06Au2Pcriv/Gmet0eaj4TwWH41sO9wnHDiQsEj19q0drzdWdeAHtweg==}
@@ -5846,13 +5848,13 @@ snapshots:
 
   '@webgpu/types@0.1.21': {}
 
-  '@xyflow/svelte@1.7.1(svelte@5.57.2)':
+  '@xyflow/svelte@2.0.3(svelte@5.57.2)':
     dependencies:
       '@svelte-put/shortcut': 4.2.1(svelte@5.57.2)
-      '@xyflow/system': 0.0.84
+      '@xyflow/system': 1.0.1
       svelte: 5.57.2
 
-  '@xyflow/system@0.0.84':
+  '@xyflow/system@1.0.1':
     dependencies:
       '@types/d3-drag': 3.0.7
       '@types/d3-interpolate': 3.0.4
