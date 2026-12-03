@@ -6,5 +6,5 @@
  */
 
 export type ChallengeProviderParams = {
-returnUrl?: string;
+  returnUrl?: string;
 };

@@ -48,7 +48,6 @@ public sealed class ModelPresetsTests
     {
         ModelPresets.All.Select(p => p.Provider).Should().BeEquivalentTo(Enum.GetValues<ModelProvider>());
         ModelPresets.All.Where(p => p.Protocol == ModelProtocol.Anthropic).Select(p => p.Provider).Should().Equal(ModelProvider.Anthropic);
-        ModelPresets.All.Where(p => p.Auth == ModelAuth.XApiKey).Select(p => p.Provider).Should().Equal(ModelProvider.Anthropic);
     }
 
     [Theory]

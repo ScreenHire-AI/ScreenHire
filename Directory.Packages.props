@@ -5,10 +5,10 @@
   -->
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
-    <!-- Lets the "Transitive pins" group below override versions pulled in by other packages. -->
+    <!-- Lets a version here override the one another package pulls in (none is pinned only for that today). -->
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
-    <AspireVersion>13.6.5</AspireVersion>
-    <DotNetVersion>10.0.14</DotNetVersion>
+    <AspireVersion>17.0.0</AspireVersion>
+    <DotNetVersion>10.0.15</DotNetVersion>
   </PropertyGroup>
   <ItemGroup Label="Aspire">
     <PackageVersion Include="Aspire.Hosting.PostgreSQL" Version="$(AspireVersion)" />
@@ -20,13 +20,15 @@
     <PackageVersion Include="Aspire.Hosting.Azure.PostgreSQL" Version="$(AspireVersion)" />
     <PackageVersion Include="Aspire.Hosting.Azure.KeyVault" Version="$(AspireVersion)" />
     <PackageVersion Include="Aspire.Hosting.Testing" Version="$(AspireVersion)" />
-    <PackageVersion Include="Aspire.Npgsql.EntityFrameworkCore.PostgreSQL" Version="$(AspireVersion)" />
+    <!-- 17.0.0 ships only as a prerelease until Npgsql.EntityFrameworkCore.PostgreSQL has a stable .NET 11 build. It rejoins
+         $(AspireVersion) once a stable 17.x exists. -->
+    <PackageVersion Include="Aspire.Npgsql.EntityFrameworkCore.PostgreSQL" Version="13.6.5" />
     <PackageVersion Include="Aspire.Azure.Storage.Blobs" Version="$(AspireVersion)" />
     <!-- MIT. Loads the Key Vault's secrets into configuration at start (AddAzureKeyVaultSecrets), so a provider's secret
          is set in the vault and its absence leaves the provider hidden. -->
     <PackageVersion Include="Aspire.Azure.Security.KeyVault" Version="$(AspireVersion)" />
-    <!-- Community Toolkit hosting integrations version separately from Aspire; 13.6.0 targets Aspire.Hosting 13.6. -->
-    <PackageVersion Include="CommunityToolkit.Aspire.Hosting.MailPit" Version="13.6.0" />
+    <!-- Community Toolkit hosting integrations version separately from Aspire; 17.0.0 targets Aspire.Hosting 17.0. -->
+    <PackageVersion Include="CommunityToolkit.Aspire.Hosting.MailPit" Version="17.0.0" />
   </ItemGroup>
   <ItemGroup Label="ASP.NET Core / EF Core">
     <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="$(DotNetVersion)" />
@@ -47,77 +49,72 @@
     <PackageVersion Include="Microsoft.Extensions.Http" Version="$(DotNetVersion)" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="$(DotNetVersion)" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="$(DotNetVersion)" />
-    <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
+    <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
     <PackageVersion Include="EFCore.NamingConventions" Version="10.0.1" />
     <PackageVersion Include="Pgvector.EntityFrameworkCore" Version="0.3.0" />
-    <PackageVersion Include="Scalar.AspNetCore" Version="2.18.0" />
+    <PackageVersion Include="Scalar.AspNetCore" Version="3.4.1" />
     <PackageVersion Include="FluentValidation" Version="12.2.0" />
-    <PackageVersion Include="MailKit" Version="4.18.1" />
+    <PackageVersion Include="MailKit" Version="5.0.0" />
     <!-- Rich text (job descriptions, email bodies). MIT, as are its AngleSharp and AngleSharp.Css dependencies. -->
-    <PackageVersion Include="HtmlSanitizer" Version="9.2.1039" />
+    <PackageVersion Include="HtmlSanitizer" Version="11.0.74" />
     <!-- Apache-2.0, as are ModelContextProtocol and ModelContextProtocol.Core it brings. The remote MCP server at /v1/mcp
          for AI assistants signed in with an API key (docs/architecture/mcp-server.md). -->
-    <PackageVersion Include="ModelContextProtocol.AspNetCore" Version="2.3.0" />
-    <!-- Transactional email templates (Liquid). MIT; its dependencies Parlot (BSD-3-Clause) and TimeZoneConverter (MIT). -->
-    <PackageVersion Include="Fluid.Core" Version="2.40.0" />
+    <PackageVersion Include="ModelContextProtocol.AspNetCore" Version="2.4.0" />
+    <!-- Transactional email templates (Liquid). MIT; its dependencies are Parlot (BSD-3-Clause) and, on net10.0,
+         Microsoft.Extensions.FileProviders.Abstractions (MIT). -->
+    <PackageVersion Include="Fluid.Core" Version="3.0.1" />
     <!-- Verification identity checks: phone validation and number type (Apache-2.0, a port of Google's libphonenumber) and
          MX lookups (DnsClient, Apache-2.0). -->
-    <PackageVersion Include="libphonenumber-csharp" Version="9.0.41" />
+    <PackageVersion Include="libphonenumber-csharp" Version="9.0.44" />
     <PackageVersion Include="DnsClient" Version="1.8.0" />
     <!-- Verification content forensics: resume text, metadata and hidden text. PdfPig is Apache-2.0; DocumentFormat.OpenXml
          and its DocumentFormat.OpenXml.Framework dependency are MIT. -->
     <PackageVersion Include="PdfPig" Version="0.1.16" />
     <PackageVersion Include="DocumentFormat.OpenXml" Version="3.5.1" />
     <!-- LLM access for the consistency check (verification-engine.md §10.10). Microsoft.Extensions.AI is MIT. Anthropic is
-         Anthropic's official C# SDK, MIT, and implements IChatClient; its dependencies (System.Net.ServerSentEvents,
+         Anthropic's official C# SDK, Apache-2.0 from 13.0 (MIT before), and implements IChatClient; its dependencies (System.Net.ServerSentEvents,
          System.Text.Json) are MIT. -->
-    <PackageVersion Include="Microsoft.Extensions.AI" Version="10.11.0" />
-    <PackageVersion Include="Anthropic" Version="12.58.0" />
+    <PackageVersion Include="Microsoft.Extensions.AI" Version="10.11.1" />
+    <PackageVersion Include="Anthropic" Version="13.16.0" />
     <!-- An organization's own OpenAI-compatible endpoint (OpenAI, Azure OpenAI): Microsoft's adapter from the OpenAI .NET
          SDK to IChatClient. Both are MIT; the SDK (OpenAI) comes in as its dependency. -->
-    <PackageVersion Include="Microsoft.Extensions.AI.OpenAI" Version="10.11.0" />
+    <PackageVersion Include="Microsoft.Extensions.AI.OpenAI" Version="10.11.1" />
   </ItemGroup>
   <ItemGroup Label="Messaging">
     <!-- Wolverine (ADR-0008): MIT, as are its JasperFx, Weasel and Cronos dependencies; NewId is Apache-2.0. -->
-    <PackageVersion Include="WolverineFx" Version="6.51.1" />
-    <PackageVersion Include="WolverineFx.Postgresql" Version="6.51.1" />
-    <PackageVersion Include="WolverineFx.EntityFrameworkCore" Version="6.51.1" />
+    <PackageVersion Include="WolverineFx" Version="6.67.0" />
+    <PackageVersion Include="WolverineFx.Postgresql" Version="6.67.0" />
+    <PackageVersion Include="WolverineFx.EntityFrameworkCore" Version="6.67.0" />
     <!-- Roslyn for Wolverine's runtime handler code generation (TypeLoadMode.Dynamic); MIT, as is Microsoft.CodeAnalysis. -->
-    <PackageVersion Include="WolverineFx.RuntimeCompilation" Version="6.51.1" />
+    <PackageVersion Include="WolverineFx.RuntimeCompilation" Version="6.67.0" />
   </ItemGroup>
   <ItemGroup Label="Job distribution">
     <!-- Apache-2.0, as are Google.Apis and Google.Apis.Core; Newtonsoft.Json is MIT. Service-account tokens for Google's Indexing API. -->
-    <PackageVersion Include="Google.Apis.Auth" Version="1.69.0" />
+    <PackageVersion Include="Google.Apis.Auth" Version="1.78.0" />
   </ItemGroup>
   <ItemGroup Label="Service defaults">
-    <PackageVersion Include="Microsoft.Extensions.Http.Resilience" Version="10.10.0" />
-    <PackageVersion Include="Microsoft.Extensions.ServiceDiscovery" Version="10.10.0" />
-    <PackageVersion Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.17.0" />
-    <PackageVersion Include="OpenTelemetry.Extensions.Hosting" Version="1.17.0" />
-    <PackageVersion Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.17.0" />
-    <PackageVersion Include="OpenTelemetry.Instrumentation.Http" Version="1.17.0" />
-    <PackageVersion Include="OpenTelemetry.Instrumentation.Runtime" Version="1.17.0" />
-  </ItemGroup>
-  <ItemGroup Label="Transitive pins">
-    <!-- Aligns Aspire.Npgsql.EntityFrameworkCore.PostgreSQL (built against 10.0.12) with our EF Core version. -->
-    <PackageVersion Include="Microsoft.EntityFrameworkCore.Relational" Version="$(DotNetVersion)" />
-    <!-- GHSA-qhrr-8q5h-9q3h: MessagePack < 2.5.303 (pulled in by the Aspire AppHost). -->
-    <PackageVersion Include="MessagePack" Version="2.5.307" />
-    <!-- GHSA-2fmv-rv2c-59x7, GHSA-846f-f764-76mx: System.Security.Cryptography.Pkcs 10.0.0 (pulled in by MailKit's MimeKit). -->
-    <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="$(DotNetVersion)" />
+    <PackageVersion Include="Microsoft.Extensions.Http.Resilience" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.ServiceDiscovery" Version="11.0.1" />
+    <!-- The OpenTelemetry set stays below 1.21: OpenTelemetry.Api 1.21.0 floors System.Diagnostics.DiagnosticSource at
+         11.0.0 on net10.0 (open-telemetry/opentelemetry-dotnet#8187). Move it with the .NET 11 upgrade, or once a release
+         drops that floor. -->
+    <PackageVersion Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.20.1" />
+    <PackageVersion Include="OpenTelemetry.Extensions.Hosting" Version="1.20.1" />
+    <PackageVersion Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.20.2" />
+    <PackageVersion Include="OpenTelemetry.Instrumentation.Http" Version="1.20.2" />
+    <PackageVersion Include="OpenTelemetry.Instrumentation.Runtime" Version="1.20.1" />
   </ItemGroup>
   <ItemGroup Label="Testing">
-    <PackageVersion Include="xunit.v3" Version="4.0.2" />
-    <PackageVersion Include="xunit.v3.extensibility.core" Version="4.0.2" />
+    <PackageVersion Include="xunit.v3" Version="4.0.3" />
+    <PackageVersion Include="xunit.v3.extensibility.core" Version="4.0.3" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.1" />
-    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.11.0" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
     <PackageVersion Include="AwesomeAssertions" Version="9.6.0" />
-    <PackageVersion Include="coverlet.collector" Version="10.1.0" />
-    <PackageVersion Include="Microsoft.Playwright" Version="1.63.0" />
+    <PackageVersion Include="Microsoft.Playwright" Version="1.65.2" />
     <!-- MIT. The .NET SignalR client, for the integration tests that connect to the real-time hub. -->
     <PackageVersion Include="Microsoft.AspNetCore.SignalR.Client" Version="$(DotNetVersion)" />
     <!-- Apache-2.0. The MCP client, for the integration tests that call /v1/mcp as an AI assistant would. -->
-    <PackageVersion Include="ModelContextProtocol.Core" Version="2.3.0" />
+    <PackageVersion Include="ModelContextProtocol.Core" Version="2.4.0" />
     <!-- Wrapper is MIT; its Deque.AxeCore.Commons dependency (axe-core) is MPL-2.0: a test-only exception (ADR-0008). -->
     <PackageVersion Include="Deque.AxeCore.Playwright" Version="4.14.0" />
     <!-- MIT, no dependencies. Reads .github/workflows/ci.yml in CiWorkflowTests. -->

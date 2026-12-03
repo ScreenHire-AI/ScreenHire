@@ -167,6 +167,7 @@
         </Tooltip.Root>
         <!-- Beside the plus, so the chain it adds to stays in view. -->
         <Popover.Content
+          aria-label={data.label}
           side="right"
           align="center"
           collisionPadding={16}

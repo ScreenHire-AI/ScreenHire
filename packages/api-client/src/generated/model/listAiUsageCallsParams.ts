@@ -8,14 +8,14 @@ import type { AiCallOutcome } from './aiCallOutcome.ts';
 import type { AiKeySource } from './aiKeySource.ts';
 
 export type ListAiUsageCallsParams = {
-from?: string;
-to?: string;
-keySource?: AiKeySource;
-provider?: string;
-model?: string;
-outcome?: AiCallOutcome;
-check?: string;
-applicationId?: string;
-before?: string;
-limit?: number;
+  from?: string;
+  to?: string;
+  keySource?: AiKeySource;
+  provider?: string;
+  model?: string;
+  outcome?: AiCallOutcome;
+  check?: string;
+  applicationId?: string;
+  before?: string;
+  limit?: number;
 };

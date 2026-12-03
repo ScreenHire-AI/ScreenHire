@@ -323,6 +323,26 @@ import type {
 } from './model';
 
 import { apiFetch } from '../http.ts';
+const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
+  for (const source of sources.reverse()) {
+    if (!source) continue;
+    const entries = source instanceof Headers
+      ? source.entries()
+      : Symbol.iterator in source
+        ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
+        : Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(source);
+    const layer: [string, string | readonly string[]][] = [];
+    for (const [name, value] of entries) {
+      if (value !== undefined && !seen.has(name.toLowerCase())) layer.push([name, typeof value === 'object' ? value : String(value)]);
+    }
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
+  }
+  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
+};
+
 export type createPublicApplicationDraftResponse201 = {
   data: PublicApplicationDraftReceipt
   status: 201
@@ -375,25 +395,11 @@ export const createPublicApplicationDraft = async (organizationSlug: string,
     jobId: string,
     publicApplicationDraftRequest: PublicApplicationDraftRequest, options?: Parameters<typeof apiFetch>[1]): Promise<createPublicApplicationDraftResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<createPublicApplicationDraftResponse>(getCreatePublicApplicationDraftUrl(organizationSlug,jobId),
+  return apiFetch<createPublicApplicationDraftResponse>(getCreatePublicApplicationDraftUrl(organizationSlug,jobId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(publicApplicationDraftRequest)
   }
 );}
@@ -452,25 +458,11 @@ export const sendPublicTelemetry = async (organizationSlug: string,
     jobId: string,
     telemetrySnapshotInput: TelemetrySnapshotInput, options?: Parameters<typeof apiFetch>[1]): Promise<sendPublicTelemetryResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<sendPublicTelemetryResponse>(getSendPublicTelemetryUrl(organizationSlug,jobId),
+  return apiFetch<sendPublicTelemetryResponse>(getSendPublicTelemetryUrl(organizationSlug,jobId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(telemetrySnapshotInput)
   }
 );}
@@ -899,25 +891,11 @@ export const getRequestMagicLinkUrl = () => {
 
 export const requestMagicLink = async (magicLinkRequest: MagicLinkRequest, options?: Parameters<typeof apiFetch>[1]): Promise<requestMagicLinkResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<requestMagicLinkResponse>(getRequestMagicLinkUrl(),
+  return apiFetch<requestMagicLinkResponse>(getRequestMagicLinkUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(magicLinkRequest)
   }
 );}
@@ -958,25 +936,11 @@ export const getVerifyMagicLinkUrl = () => {
 
 export const verifyMagicLink = async (magicLinkVerification: MagicLinkVerification, options?: Parameters<typeof apiFetch>[1]): Promise<verifyMagicLinkResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<verifyMagicLinkResponse>(getVerifyMagicLinkUrl(),
+  return apiFetch<verifyMagicLinkResponse>(getVerifyMagicLinkUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(magicLinkVerification)
   }
 );}
@@ -1022,25 +986,11 @@ export const getCompleteOnboardingUrl = () => {
 
 export const completeOnboarding = async (onboardingRequest: OnboardingRequest, options?: Parameters<typeof apiFetch>[1]): Promise<completeOnboardingResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<completeOnboardingResponse>(getCompleteOnboardingUrl(),
+  return apiFetch<completeOnboardingResponse>(getCompleteOnboardingUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(onboardingRequest)
   }
 );}
@@ -1076,25 +1026,11 @@ export const getLookUpInvitationUrl = () => {
 
 export const lookUpInvitation = async (invitationLookup: InvitationLookup, options?: Parameters<typeof apiFetch>[1]): Promise<lookUpInvitationResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<lookUpInvitationResponse>(getLookUpInvitationUrl(),
+  return apiFetch<lookUpInvitationResponse>(getLookUpInvitationUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(invitationLookup)
   }
 );}
@@ -1130,25 +1066,11 @@ export const getAcceptInvitationUrl = () => {
 
 export const acceptInvitation = async (invitationAcceptance: InvitationAcceptance, options?: Parameters<typeof apiFetch>[1]): Promise<acceptInvitationResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<acceptInvitationResponse>(getAcceptInvitationUrl(),
+  return apiFetch<acceptInvitationResponse>(getAcceptInvitationUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(invitationAcceptance)
   }
 );}
@@ -1189,25 +1111,11 @@ export const getSwitchOrganizationUrl = () => {
 
 export const switchOrganization = async (switchOrganizationRequest: SwitchOrganizationRequest, options?: Parameters<typeof apiFetch>[1]): Promise<switchOrganizationResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<switchOrganizationResponse>(getSwitchOrganizationUrl(),
+  return apiFetch<switchOrganizationResponse>(getSwitchOrganizationUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(switchOrganizationRequest)
   }
 );}
@@ -1309,25 +1217,11 @@ export const getSignInWithPasskeyUrl = () => {
 
 export const signInWithPasskey = async (passkeySignInRequest: PasskeySignInRequest, options?: Parameters<typeof apiFetch>[1]): Promise<signInWithPasskeyResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<signInWithPasskeyResponse>(getSignInWithPasskeyUrl(),
+  return apiFetch<signInWithPasskeyResponse>(getSignInWithPasskeyUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(passkeySignInRequest)
   }
 );}
@@ -1458,25 +1352,11 @@ export const getRegisterPasskeyUrl = () => {
 
 export const registerPasskey = async (registerPasskeyRequest: RegisterPasskeyRequest, options?: Parameters<typeof apiFetch>[1]): Promise<registerPasskeyResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<registerPasskeyResponse>(getRegisterPasskeyUrl(),
+  return apiFetch<registerPasskeyResponse>(getRegisterPasskeyUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(registerPasskeyRequest)
   }
 );}
@@ -1798,25 +1678,11 @@ export const createPublicUpload = async (organizationSlug: string,
     questionId: string,
     uploadRequest: UploadRequest, options?: Parameters<typeof apiFetch>[1]): Promise<createPublicUploadResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<createPublicUploadResponse>(getCreatePublicUploadUrl(organizationSlug,jobId,questionId),
+  return apiFetch<createPublicUploadResponse>(getCreatePublicUploadUrl(organizationSlug,jobId,questionId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(uploadRequest)
   }
 );}
@@ -1936,25 +1802,11 @@ export const submitPublicApplication = async (organizationSlug: string,
     jobId: string,
     publicApplicationRequest: PublicApplicationRequest, options?: Parameters<typeof apiFetch>[1]): Promise<submitPublicApplicationResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<submitPublicApplicationResponse>(getSubmitPublicApplicationUrl(organizationSlug,jobId),
+  return apiFetch<submitPublicApplicationResponse>(getSubmitPublicApplicationUrl(organizationSlug,jobId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(publicApplicationRequest)
   }
 );}
@@ -2060,25 +1912,11 @@ export const savePublicApplicationDraft = async (organizationSlug: string,
     token: string,
     publicApplicationDraftRequest: PublicApplicationDraftRequest, options?: Parameters<typeof apiFetch>[1]): Promise<savePublicApplicationDraftResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<savePublicApplicationDraftResponse>(getSavePublicApplicationDraftUrl(organizationSlug,token),
+  return apiFetch<savePublicApplicationDraftResponse>(getSavePublicApplicationDraftUrl(organizationSlug,token),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(publicApplicationDraftRequest)
   }
 );}
@@ -2189,25 +2027,11 @@ export const answerPublicQuestionnaire = async (organizationSlug: string,
     token: string,
     publicQuestionnaireAnswers: PublicQuestionnaireAnswers, options?: Parameters<typeof apiFetch>[1]): Promise<answerPublicQuestionnaireResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<answerPublicQuestionnaireResponse>(getAnswerPublicQuestionnaireUrl(organizationSlug,token),
+  return apiFetch<answerPublicQuestionnaireResponse>(getAnswerPublicQuestionnaireUrl(organizationSlug,token),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(publicQuestionnaireAnswers)
   }
 );}
@@ -2271,25 +2095,11 @@ export const savePublicQuestionnaireDraft = async (organizationSlug: string,
     token: string,
     publicQuestionnaireAnswers: PublicQuestionnaireAnswers, options?: Parameters<typeof apiFetch>[1]): Promise<savePublicQuestionnaireDraftResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<savePublicQuestionnaireDraftResponse>(getSavePublicQuestionnaireDraftUrl(organizationSlug,token),
+  return apiFetch<savePublicQuestionnaireDraftResponse>(getSavePublicQuestionnaireDraftUrl(organizationSlug,token),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(publicQuestionnaireAnswers)
   }
 );}
@@ -2404,25 +2214,11 @@ export const bookPublicInterview = async (organizationSlug: string,
     token: string,
     publicInterviewChoice: PublicInterviewChoice, options?: Parameters<typeof apiFetch>[1]): Promise<bookPublicInterviewResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<bookPublicInterviewResponse>(getBookPublicInterviewUrl(organizationSlug,token),
+  return apiFetch<bookPublicInterviewResponse>(getBookPublicInterviewUrl(organizationSlug,token),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(publicInterviewChoice)
   }
 );}
@@ -2481,25 +2277,11 @@ export const reschedulePublicInterview = async (organizationSlug: string,
     token: string,
     publicInterviewChoice: PublicInterviewChoice, options?: Parameters<typeof apiFetch>[1]): Promise<reschedulePublicInterviewResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<reschedulePublicInterviewResponse>(getReschedulePublicInterviewUrl(organizationSlug,token),
+  return apiFetch<reschedulePublicInterviewResponse>(getReschedulePublicInterviewUrl(organizationSlug,token),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(publicInterviewChoice)
   }
 );}
@@ -2610,25 +2392,11 @@ export const suggestPublicInterviewTimes = async (organizationSlug: string,
     token: string,
     publicInterviewSuggestion: PublicInterviewSuggestion, options?: Parameters<typeof apiFetch>[1]): Promise<suggestPublicInterviewTimesResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<suggestPublicInterviewTimesResponse>(getSuggestPublicInterviewTimesUrl(organizationSlug,token),
+  return apiFetch<suggestPublicInterviewTimesResponse>(getSuggestPublicInterviewTimesUrl(organizationSlug,token),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(publicInterviewSuggestion)
   }
 );}
@@ -2687,25 +2455,11 @@ export const askPublicInterviewAnotherTime = async (organizationSlug: string,
     token: string,
     publicInterviewAnotherTime: PublicInterviewAnotherTime, options?: Parameters<typeof apiFetch>[1]): Promise<askPublicInterviewAnotherTimeResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<askPublicInterviewAnotherTimeResponse>(getAskPublicInterviewAnotherTimeUrl(organizationSlug,token),
+  return apiFetch<askPublicInterviewAnotherTimeResponse>(getAskPublicInterviewAnotherTimeUrl(organizationSlug,token),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(publicInterviewAnotherTime)
   }
 );}
@@ -2896,25 +2650,11 @@ export const getRequestPublicDataRequestLinkUrl = (organizationSlug: string,) =>
 export const requestPublicDataRequestLink = async (organizationSlug: string,
     publicDataRequestLinkRequest: PublicDataRequestLinkRequest, options?: Parameters<typeof apiFetch>[1]): Promise<requestPublicDataRequestLinkResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<requestPublicDataRequestLinkResponse>(getRequestPublicDataRequestLinkUrl(organizationSlug),
+  return apiFetch<requestPublicDataRequestLinkResponse>(getRequestPublicDataRequestLinkUrl(organizationSlug),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(publicDataRequestLinkRequest)
   }
 );}
@@ -3010,25 +2750,11 @@ export const makePublicDataRequest = async (organizationSlug: string,
     token: string,
     publicDataRequestChoice: PublicDataRequestChoice, options?: Parameters<typeof apiFetch>[1]): Promise<makePublicDataRequestResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<makePublicDataRequestResponse>(getMakePublicDataRequestUrl(organizationSlug,token),
+  return apiFetch<makePublicDataRequestResponse>(getMakePublicDataRequestUrl(organizationSlug,token),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(publicDataRequestChoice)
   }
 );}
@@ -3172,25 +2898,11 @@ export const getRequestPublicPortalLinkUrl = (organizationSlug: string,) => {
 export const requestPublicPortalLink = async (organizationSlug: string,
     publicPortalLinkRequest: PublicPortalLinkRequest, options?: Parameters<typeof apiFetch>[1]): Promise<requestPublicPortalLinkResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<requestPublicPortalLinkResponse>(getRequestPublicPortalLinkUrl(organizationSlug),
+  return apiFetch<requestPublicPortalLinkResponse>(getRequestPublicPortalLinkUrl(organizationSlug),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(publicPortalLinkRequest)
   }
 );}
@@ -3342,25 +3054,11 @@ export const sendPublicPortalReply = async (organizationSlug: string,
     applicationId: string,
     publicPortalReplyRequest: PublicPortalReplyRequest, options?: Parameters<typeof apiFetch>[1]): Promise<sendPublicPortalReplyResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<sendPublicPortalReplyResponse>(getSendPublicPortalReplyUrl(organizationSlug,token,applicationId),
+  return apiFetch<sendPublicPortalReplyResponse>(getSendPublicPortalReplyUrl(organizationSlug,token,applicationId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(publicPortalReplyRequest)
   }
 );}
@@ -3521,25 +3219,11 @@ export const getCreateJobUrl = () => {
  */
 export const createJob = async (createJobRequest: CreateJobRequest, options?: Parameters<typeof apiFetch>[1]): Promise<createJobResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<createJobResponse>(getCreateJobUrl(),
+  return apiFetch<createJobResponse>(getCreateJobUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createJobRequest)
   }
 );}
@@ -3657,25 +3341,11 @@ export const getUpdateJobUrl = (jobId: string,) => {
 export const updateJob = async (jobId: string,
     updateJobRequest: UpdateJobRequest, options?: Parameters<typeof apiFetch>[1]): Promise<updateJobResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<updateJobResponse>(getUpdateJobUrl(jobId),
+  return apiFetch<updateJobResponse>(getUpdateJobUrl(jobId),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateJobRequest)
   }
 );}
@@ -3860,25 +3530,11 @@ export const getSetJobAiUseUrl = (jobId: string,) => {
 export const setJobAiUse = async (jobId: string,
     setJobAiUseRequest: SetJobAiUseRequest, options?: Parameters<typeof apiFetch>[1]): Promise<setJobAiUseResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<setJobAiUseResponse>(getSetJobAiUseUrl(jobId),
+  return apiFetch<setJobAiUseResponse>(getSetJobAiUseUrl(jobId),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(setJobAiUseRequest)
   }
 );}
@@ -3948,25 +3604,11 @@ export const getPublishJobUrl = (jobId: string,) => {
 export const publishJob = async (jobId: string,
     nullPublishJobRequest?: null | PublishJobRequest, options?: Parameters<typeof apiFetch>[1]): Promise<publishJobResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<publishJobResponse>(getPublishJobUrl(jobId),
+  return apiFetch<publishJobResponse>(getPublishJobUrl(jobId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(nullPublishJobRequest)
   }
 );}
@@ -4255,25 +3897,11 @@ export const getUpdateJobWorkflowUrl = (jobId: string,) => {
 export const updateJobWorkflow = async (jobId: string,
     updateJobWorkflowRequest: UpdateJobWorkflowRequest, options?: Parameters<typeof apiFetch>[1]): Promise<updateJobWorkflowResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<updateJobWorkflowResponse>(getUpdateJobWorkflowUrl(jobId),
+  return apiFetch<updateJobWorkflowResponse>(getUpdateJobWorkflowUrl(jobId),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateJobWorkflowRequest)
   }
 );}
@@ -4338,25 +3966,11 @@ export const getApplyJobTemplateUpdateUrl = (jobId: string,) => {
 export const applyJobTemplateUpdate = async (jobId: string,
     applyTemplateUpdateRequest: ApplyTemplateUpdateRequest, options?: Parameters<typeof apiFetch>[1]): Promise<applyJobTemplateUpdateResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<applyJobTemplateUpdateResponse>(getApplyJobTemplateUpdateUrl(jobId),
+  return apiFetch<applyJobTemplateUpdateResponse>(getApplyJobTemplateUpdateUrl(jobId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(applyTemplateUpdateRequest)
   }
 );}
@@ -4488,25 +4102,11 @@ export const getSwitchJobTemplateUrl = (jobId: string,) => {
 export const switchJobTemplate = async (jobId: string,
     switchJobTemplateRequest: SwitchJobTemplateRequest, options?: Parameters<typeof apiFetch>[1]): Promise<switchJobTemplateResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<switchJobTemplateResponse>(getSwitchJobTemplateUrl(jobId),
+  return apiFetch<switchJobTemplateResponse>(getSwitchJobTemplateUrl(jobId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(switchJobTemplateRequest)
   }
 );}
@@ -4608,25 +4208,11 @@ export const getCreateHiringTemplateUrl = () => {
  */
 export const createHiringTemplate = async (createHiringTemplateRequest: CreateHiringTemplateRequest, options?: Parameters<typeof apiFetch>[1]): Promise<createHiringTemplateResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<createHiringTemplateResponse>(getCreateHiringTemplateUrl(),
+  return apiFetch<createHiringTemplateResponse>(getCreateHiringTemplateUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createHiringTemplateRequest)
   }
 );}
@@ -4744,25 +4330,11 @@ export const getUpdateHiringTemplateUrl = (templateId: string,) => {
 export const updateHiringTemplate = async (templateId: string,
     updateHiringTemplateRequest: UpdateHiringTemplateRequest, options?: Parameters<typeof apiFetch>[1]): Promise<updateHiringTemplateResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<updateHiringTemplateResponse>(getUpdateHiringTemplateUrl(templateId),
+  return apiFetch<updateHiringTemplateResponse>(getUpdateHiringTemplateUrl(templateId),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateHiringTemplateRequest)
   }
 );}
@@ -4894,25 +4466,11 @@ export const getCreateHiringTemplateVersionUrl = (templateId: string,) => {
 export const createHiringTemplateVersion = async (templateId: string,
     createHiringTemplateVersionRequest: CreateHiringTemplateVersionRequest, options?: Parameters<typeof apiFetch>[1]): Promise<createHiringTemplateVersionResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<createHiringTemplateVersionResponse>(getCreateHiringTemplateVersionUrl(templateId),
+  return apiFetch<createHiringTemplateVersionResponse>(getCreateHiringTemplateVersionUrl(templateId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createHiringTemplateVersionRequest)
   }
 );}
@@ -5034,25 +4592,11 @@ export const updateHiringTemplateVersion = async (templateId: string,
     version: number,
     updateHiringTemplateVersionRequest: UpdateHiringTemplateVersionRequest, options?: Parameters<typeof apiFetch>[1]): Promise<updateHiringTemplateVersionResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<updateHiringTemplateVersionResponse>(getUpdateHiringTemplateVersionUrl(templateId,version),
+  return apiFetch<updateHiringTemplateVersionResponse>(getUpdateHiringTemplateVersionUrl(templateId,version),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateHiringTemplateVersionRequest)
   }
 );}
@@ -5366,25 +4910,11 @@ export const getCreateApplicationUrl = (jobId: string,) => {
 export const createApplication = async (jobId: string,
     createApplicationRequest: CreateApplicationRequest, options?: Parameters<typeof apiFetch>[1]): Promise<createApplicationResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<createApplicationResponse>(getCreateApplicationUrl(jobId),
+  return apiFetch<createApplicationResponse>(getCreateApplicationUrl(jobId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createApplicationRequest)
   }
 );}
@@ -5449,25 +4979,11 @@ export const getCreateResumeUploadUrl = (jobId: string,) => {
 export const createResumeUpload = async (jobId: string,
     uploadRequest: UploadRequest, options?: Parameters<typeof apiFetch>[1]): Promise<createResumeUploadResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<createResumeUploadResponse>(getCreateResumeUploadUrl(jobId),
+  return apiFetch<createResumeUploadResponse>(getCreateResumeUploadUrl(jobId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(uploadRequest)
   }
 );}
@@ -5633,25 +5149,11 @@ export const getMoveApplicationUrl = (applicationId: string,) => {
 export const moveApplication = async (applicationId: string,
     moveApplicationRequest: MoveApplicationRequest, options?: Parameters<typeof apiFetch>[1]): Promise<moveApplicationResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<moveApplicationResponse>(getMoveApplicationUrl(applicationId),
+  return apiFetch<moveApplicationResponse>(getMoveApplicationUrl(applicationId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(moveApplicationRequest)
   }
 );}
@@ -5764,25 +5266,11 @@ export const getAddApplicationNoteUrl = (applicationId: string,) => {
 export const addApplicationNote = async (applicationId: string,
     addApplicationNoteRequest: AddApplicationNoteRequest, options?: Parameters<typeof apiFetch>[1]): Promise<addApplicationNoteResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<addApplicationNoteResponse>(getAddApplicationNoteUrl(applicationId),
+  return apiFetch<addApplicationNoteResponse>(getAddApplicationNoteUrl(applicationId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(addApplicationNoteRequest)
   }
 );}
@@ -5849,25 +5337,11 @@ export const editApplicationNote = async (applicationId: string,
     noteId: string,
     editApplicationNoteRequest: EditApplicationNoteRequest, options?: Parameters<typeof apiFetch>[1]): Promise<editApplicationNoteResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<editApplicationNoteResponse>(getEditApplicationNoteUrl(applicationId,noteId),
+  return apiFetch<editApplicationNoteResponse>(getEditApplicationNoteUrl(applicationId,noteId),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(editApplicationNoteRequest)
   }
 );}
@@ -5997,25 +5471,11 @@ export const getAddApplicationTagUrl = (applicationId: string,) => {
 export const addApplicationTag = async (applicationId: string,
     addApplicationTagRequest: AddApplicationTagRequest, options?: Parameters<typeof apiFetch>[1]): Promise<addApplicationTagResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<addApplicationTagResponse>(getAddApplicationTagUrl(applicationId),
+  return apiFetch<addApplicationTagResponse>(getAddApplicationTagUrl(applicationId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(addApplicationTagRequest)
   }
 );}
@@ -6152,25 +5612,11 @@ export const getCreateApplicationTaskUrl = (applicationId: string,) => {
 export const createApplicationTask = async (applicationId: string,
     createApplicationTaskRequest: CreateApplicationTaskRequest, options?: Parameters<typeof apiFetch>[1]): Promise<createApplicationTaskResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<createApplicationTaskResponse>(getCreateApplicationTaskUrl(applicationId),
+  return apiFetch<createApplicationTaskResponse>(getCreateApplicationTaskUrl(applicationId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createApplicationTaskRequest)
   }
 );}
@@ -6466,25 +5912,11 @@ export const getEraseCandidateUrl = (candidateId: string,) => {
 export const eraseCandidate = async (candidateId: string,
     eraseCandidateRequest: EraseCandidateRequest, options?: Parameters<typeof apiFetch>[1]): Promise<eraseCandidateResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<eraseCandidateResponse>(getEraseCandidateUrl(candidateId),
+  return apiFetch<eraseCandidateResponse>(getEraseCandidateUrl(candidateId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(eraseCandidateRequest)
   }
 );}
@@ -6646,25 +6078,11 @@ export const getEraseDataRequestUrl = (id: string,) => {
 export const eraseDataRequest = async (id: string,
     eraseDataRequestRequest: EraseDataRequestRequest, options?: Parameters<typeof apiFetch>[1]): Promise<eraseDataRequestResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<eraseDataRequestResponse>(getEraseDataRequestUrl(id),
+  return apiFetch<eraseDataRequestResponse>(getEraseDataRequestUrl(id),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(eraseDataRequestRequest)
   }
 );}
@@ -6721,25 +6139,11 @@ export const getDeclineDataRequestUrl = (id: string,) => {
 export const declineDataRequest = async (id: string,
     declineDataRequestRequest: DeclineDataRequestRequest, options?: Parameters<typeof apiFetch>[1]): Promise<declineDataRequestResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<declineDataRequestResponse>(getDeclineDataRequestUrl(id),
+  return apiFetch<declineDataRequestResponse>(getDeclineDataRequestUrl(id),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(declineDataRequestRequest)
   }
 );}
@@ -6840,25 +6244,11 @@ export const getUpdateOrganizationRetentionUrl = () => {
 
 export const updateOrganizationRetention = async (updateRetentionRequest: UpdateRetentionRequest, options?: Parameters<typeof apiFetch>[1]): Promise<updateOrganizationRetentionResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<updateOrganizationRetentionResponse>(getUpdateOrganizationRetentionUrl(),
+  return apiFetch<updateOrganizationRetentionResponse>(getUpdateOrganizationRetentionUrl(),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateRetentionRequest)
   }
 );}
@@ -7164,25 +6554,11 @@ export const dismissVerificationAssessment = async (applicationId: string,
     assessmentId: string,
     dismissVerificationAssessmentRequest: DismissVerificationAssessmentRequest, options?: Parameters<typeof apiFetch>[1]): Promise<dismissVerificationAssessmentResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<dismissVerificationAssessmentResponse>(getDismissVerificationAssessmentUrl(applicationId,assessmentId),
+  return apiFetch<dismissVerificationAssessmentResponse>(getDismissVerificationAssessmentUrl(applicationId,assessmentId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(dismissVerificationAssessmentRequest)
   }
 );}
@@ -7243,25 +6619,11 @@ export const explainVerificationReason = async (applicationId: string,
     signalId: string,
     explainVerificationReasonRequest: ExplainVerificationReasonRequest, options?: Parameters<typeof apiFetch>[1]): Promise<explainVerificationReasonResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<explainVerificationReasonResponse>(getExplainVerificationReasonUrl(applicationId,assessmentId,signalId),
+  return apiFetch<explainVerificationReasonResponse>(getExplainVerificationReasonUrl(applicationId,assessmentId,signalId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(explainVerificationReasonRequest)
   }
 );}
@@ -7372,25 +6734,11 @@ export const getAddVerificationNoteUrl = (applicationId: string,) => {
 export const addVerificationNote = async (applicationId: string,
     addVerificationNoteRequest: AddVerificationNoteRequest, options?: Parameters<typeof apiFetch>[1]): Promise<addVerificationNoteResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<addVerificationNoteResponse>(getAddVerificationNoteUrl(applicationId),
+  return apiFetch<addVerificationNoteResponse>(getAddVerificationNoteUrl(applicationId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(addVerificationNoteRequest)
   }
 );}
@@ -7686,25 +7034,11 @@ export const customizePosting = async (jobId: string,
     boardId: string,
     customizePostingRequest: CustomizePostingRequest, options?: Parameters<typeof apiFetch>[1]): Promise<customizePostingResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<customizePostingResponse>(getCustomizePostingUrl(jobId,boardId),
+  return apiFetch<customizePostingResponse>(getCustomizePostingUrl(jobId,boardId),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(customizePostingRequest)
   }
 );}
@@ -7763,25 +7097,11 @@ export const previewPostingCustomization = async (jobId: string,
     boardId: string,
     customizePostingRequest: CustomizePostingRequest, options?: Parameters<typeof apiFetch>[1]): Promise<previewPostingCustomizationResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<previewPostingCustomizationResponse>(getPreviewPostingCustomizationUrl(jobId,boardId),
+  return apiFetch<previewPostingCustomizationResponse>(getPreviewPostingCustomizationUrl(jobId,boardId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(customizePostingRequest)
   }
 );}
@@ -7883,25 +7203,11 @@ export const getCreateManualPostingUrl = (jobId: string,) => {
 export const createManualPosting = async (jobId: string,
     createManualPostingRequest: CreateManualPostingRequest, options?: Parameters<typeof apiFetch>[1]): Promise<createManualPostingResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<createManualPostingResponse>(getCreateManualPostingUrl(jobId),
+  return apiFetch<createManualPostingResponse>(getCreateManualPostingUrl(jobId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createManualPostingRequest)
   }
 );}
@@ -8000,25 +7306,11 @@ export const updateManualPosting = async (jobId: string,
     postingId: string,
     updateManualPostingRequest: UpdateManualPostingRequest, options?: Parameters<typeof apiFetch>[1]): Promise<updateManualPostingResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<updateManualPostingResponse>(getUpdateManualPostingUrl(jobId,postingId),
+  return apiFetch<updateManualPostingResponse>(getUpdateManualPostingUrl(jobId,postingId),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateManualPostingRequest)
   }
 );}
@@ -8349,25 +7641,11 @@ export const getUpdateOrganizationUrl = () => {
 
 export const updateOrganization = async (updateOrganizationRequest: UpdateOrganizationRequest, options?: Parameters<typeof apiFetch>[1]): Promise<updateOrganizationResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<updateOrganizationResponse>(getUpdateOrganizationUrl(),
+  return apiFetch<updateOrganizationResponse>(getUpdateOrganizationUrl(),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateOrganizationRequest)
   }
 );}
@@ -8589,25 +7867,11 @@ export const getUpdateCareersEmbeddingUrl = () => {
 
 export const updateCareersEmbedding = async (updateCareersEmbeddingRequest: UpdateCareersEmbeddingRequest, options?: Parameters<typeof apiFetch>[1]): Promise<updateCareersEmbeddingResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<updateCareersEmbeddingResponse>(getUpdateCareersEmbeddingUrl(),
+  return apiFetch<updateCareersEmbeddingResponse>(getUpdateCareersEmbeddingUrl(),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateCareersEmbeddingRequest)
   }
 );}
@@ -8703,25 +7967,11 @@ export const getSkipSetupStepUrl = () => {
 
 export const skipSetupStep = async (skipSetupStepRequest: SkipSetupStepRequest, options?: Parameters<typeof apiFetch>[1]): Promise<skipSetupStepResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<skipSetupStepResponse>(getSkipSetupStepUrl(),
+  return apiFetch<skipSetupStepResponse>(getSkipSetupStepUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(skipSetupStepRequest)
   }
 );}
@@ -8917,25 +8167,11 @@ export const getUpdateOrganizationBrandingUrl = () => {
 
 export const updateOrganizationBranding = async (updateBrandingRequest: UpdateBrandingRequest, options?: Parameters<typeof apiFetch>[1]): Promise<updateOrganizationBrandingResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<updateOrganizationBrandingResponse>(getUpdateOrganizationBrandingUrl(),
+  return apiFetch<updateOrganizationBrandingResponse>(getUpdateOrganizationBrandingUrl(),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateBrandingRequest)
   }
 );}
@@ -9033,25 +8269,11 @@ export const getCreateBrandImageUploadUrl = () => {
 
 export const createBrandImageUpload = async (brandImageUploadRequest: BrandImageUploadRequest, options?: Parameters<typeof apiFetch>[1]): Promise<createBrandImageUploadResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<createBrandImageUploadResponse>(getCreateBrandImageUploadUrl(),
+  return apiFetch<createBrandImageUploadResponse>(getCreateBrandImageUploadUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(brandImageUploadRequest)
   }
 );}
@@ -9237,25 +8459,11 @@ export const getUpdateOrganizationVerificationSettingsUrl = () => {
 
 export const updateOrganizationVerificationSettings = async (updateVerificationSettingsRequest: UpdateVerificationSettingsRequest, options?: Parameters<typeof apiFetch>[1]): Promise<updateOrganizationVerificationSettingsResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<updateOrganizationVerificationSettingsResponse>(getUpdateOrganizationVerificationSettingsUrl(),
+  return apiFetch<updateOrganizationVerificationSettingsResponse>(getUpdateOrganizationVerificationSettingsUrl(),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateVerificationSettingsRequest)
   }
 );}
@@ -9301,25 +8509,11 @@ export const getListVerificationModelsUrl = () => {
 
 export const listVerificationModels = async (verificationModelRequest: VerificationModelRequest, options?: Parameters<typeof apiFetch>[1]): Promise<listVerificationModelsResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<listVerificationModelsResponse>(getListVerificationModelsUrl(),
+  return apiFetch<listVerificationModelsResponse>(getListVerificationModelsUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(verificationModelRequest)
   }
 );}
@@ -9365,25 +8559,11 @@ export const getTestVerificationModelUrl = () => {
 
 export const testVerificationModel = async (verificationModelRequest: VerificationModelRequest, options?: Parameters<typeof apiFetch>[1]): Promise<testVerificationModelResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<testVerificationModelResponse>(getTestVerificationModelUrl(),
+  return apiFetch<testVerificationModelResponse>(getTestVerificationModelUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(verificationModelRequest)
   }
 );}
@@ -9654,25 +8834,11 @@ export const getCreateInvitationUrl = () => {
 
 export const createInvitation = async (invitationRequest: InvitationRequest, options?: Parameters<typeof apiFetch>[1]): Promise<createInvitationResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<createInvitationResponse>(getCreateInvitationUrl(),
+  return apiFetch<createInvitationResponse>(getCreateInvitationUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(invitationRequest)
   }
 );}
@@ -9886,25 +9052,11 @@ export const getChangeMemberRoleUrl = (memberId: string,) => {
 export const changeMemberRole = async (memberId: string,
     changeMemberRoleRequest: ChangeMemberRoleRequest, options?: Parameters<typeof apiFetch>[1]): Promise<changeMemberRoleResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<changeMemberRoleResponse>(getChangeMemberRoleUrl(memberId),
+  return apiFetch<changeMemberRoleResponse>(getChangeMemberRoleUrl(memberId),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(changeMemberRoleRequest)
   }
 );}
@@ -9956,25 +9108,11 @@ export const getChangeMemberJobAccessUrl = (memberId: string,) => {
 export const changeMemberJobAccess = async (memberId: string,
     changeMemberJobAccessRequest: ChangeMemberJobAccessRequest, options?: Parameters<typeof apiFetch>[1]): Promise<changeMemberJobAccessResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<changeMemberJobAccessResponse>(getChangeMemberJobAccessUrl(memberId),
+  return apiFetch<changeMemberJobAccessResponse>(getChangeMemberJobAccessUrl(memberId),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(changeMemberJobAccessRequest)
   }
 );}
@@ -10215,25 +9353,11 @@ export const getUpdateAccountNotificationsUrl = () => {
 
 export const updateAccountNotifications = async (updateAccountNotificationsRequest: UpdateAccountNotificationsRequest, options?: Parameters<typeof apiFetch>[1]): Promise<updateAccountNotificationsResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<updateAccountNotificationsResponse>(getUpdateAccountNotificationsUrl(),
+  return apiFetch<updateAccountNotificationsResponse>(getUpdateAccountNotificationsUrl(),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateAccountNotificationsRequest)
   }
 );}
@@ -10324,25 +9448,11 @@ export const getUpdateProfileUrl = () => {
 
 export const updateProfile = async (updateProfileRequest: UpdateProfileRequest, options?: Parameters<typeof apiFetch>[1]): Promise<updateProfileResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<updateProfileResponse>(getUpdateProfileUrl(),
+  return apiFetch<updateProfileResponse>(getUpdateProfileUrl(),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateProfileRequest)
   }
 );}
@@ -10388,25 +9498,11 @@ export const getFillTimeZoneUrl = () => {
 
 export const fillTimeZone = async (fillTimeZoneRequest: FillTimeZoneRequest, options?: Parameters<typeof apiFetch>[1]): Promise<fillTimeZoneResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<fillTimeZoneResponse>(getFillTimeZoneUrl(),
+  return apiFetch<fillTimeZoneResponse>(getFillTimeZoneUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(fillTimeZoneRequest)
   }
 );}
@@ -10447,25 +9543,11 @@ export const getUpdateAccountPreferencesUrl = () => {
 
 export const updateAccountPreferences = async (updateAccountPreferencesRequest: UpdateAccountPreferencesRequest, options?: Parameters<typeof apiFetch>[1]): Promise<updateAccountPreferencesResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<updateAccountPreferencesResponse>(getUpdateAccountPreferencesUrl(),
+  return apiFetch<updateAccountPreferencesResponse>(getUpdateAccountPreferencesUrl(),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateAccountPreferencesRequest)
   }
 );}
@@ -10511,25 +9593,11 @@ export const getUploadPhotoUrl = () => {
 
 export const uploadPhoto = async (uploadPhotoRequest: UploadPhotoRequest, options?: Parameters<typeof apiFetch>[1]): Promise<uploadPhotoResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<uploadPhotoResponse>(getUploadPhotoUrl(),
+  return apiFetch<uploadPhotoResponse>(getUploadPhotoUrl(),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(uploadPhotoRequest)
   }
 );}
@@ -10710,25 +9778,11 @@ export const getUpdateInterviewHoursUrl = () => {
 
 export const updateInterviewHours = async (updateInterviewHoursRequest: UpdateInterviewHoursRequest, options?: Parameters<typeof apiFetch>[1]): Promise<updateInterviewHoursResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<updateInterviewHoursResponse>(getUpdateInterviewHoursUrl(),
+  return apiFetch<updateInterviewHoursResponse>(getUpdateInterviewHoursUrl(),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateInterviewHoursRequest)
   }
 );}
@@ -11174,25 +10228,11 @@ export const getCreateViewUrl = () => {
 
 export const createView = async (createViewRequest: CreateViewRequest, options?: Parameters<typeof apiFetch>[1]): Promise<createViewResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<createViewResponse>(getCreateViewUrl(),
+  return apiFetch<createViewResponse>(getCreateViewUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createViewRequest)
   }
 );}
@@ -11244,25 +10284,11 @@ export const getUpdateViewUrl = (viewId: string,) => {
 export const updateView = async (viewId: string,
     updateViewRequest: UpdateViewRequest, options?: Parameters<typeof apiFetch>[1]): Promise<updateViewResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<updateViewResponse>(getUpdateViewUrl(viewId),
+  return apiFetch<updateViewResponse>(getUpdateViewUrl(viewId),
   {
     ...options,
     method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateViewRequest)
   }
 );}
@@ -11413,25 +10439,11 @@ export const getUpdateHiddenViewsUrl = () => {
 
 export const updateHiddenViews = async (updateHiddenViewsRequest: UpdateHiddenViewsRequest, options?: Parameters<typeof apiFetch>[1]): Promise<updateHiddenViewsResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<updateHiddenViewsResponse>(getUpdateHiddenViewsUrl(),
+  return apiFetch<updateHiddenViewsResponse>(getUpdateHiddenViewsUrl(),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateHiddenViewsRequest)
   }
 );}
@@ -11658,25 +10670,11 @@ export const getSetJobHiringTeamUrl = (jobId: string,) => {
 export const setJobHiringTeam = async (jobId: string,
     hiringTeamRequest: HiringTeamRequest, options?: Parameters<typeof apiFetch>[1]): Promise<setJobHiringTeamResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<setJobHiringTeamResponse>(getSetJobHiringTeamUrl(jobId),
+  return apiFetch<setJobHiringTeamResponse>(getSetJobHiringTeamUrl(jobId),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(hiringTeamRequest)
   }
 );}
@@ -11762,25 +10760,11 @@ export const getCreateTeamUrl = () => {
 
 export const createTeam = async (teamRequest: TeamRequest, options?: Parameters<typeof apiFetch>[1]): Promise<createTeamResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<createTeamResponse>(getCreateTeamUrl(),
+  return apiFetch<createTeamResponse>(getCreateTeamUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(teamRequest)
   }
 );}
@@ -11879,25 +10863,11 @@ export const getUpdateTeamUrl = (teamId: string,) => {
 export const updateTeam = async (teamId: string,
     teamRequest: TeamRequest, options?: Parameters<typeof apiFetch>[1]): Promise<updateTeamResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<updateTeamResponse>(getUpdateTeamUrl(teamId),
+  return apiFetch<updateTeamResponse>(getUpdateTeamUrl(teamId),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(teamRequest)
   }
 );}
@@ -12033,25 +11003,11 @@ export const getCreateRoleUrl = () => {
 
 export const createRole = async (createRoleRequest: CreateRoleRequest, options?: Parameters<typeof apiFetch>[1]): Promise<createRoleResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<createRoleResponse>(getCreateRoleUrl(),
+  return apiFetch<createRoleResponse>(getCreateRoleUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createRoleRequest)
   }
 );}
@@ -12148,25 +11104,11 @@ export const getUpdateRoleUrl = (roleId: string,) => {
 export const updateRole = async (roleId: string,
     updateRoleRequest: UpdateRoleRequest, options?: Parameters<typeof apiFetch>[1]): Promise<updateRoleResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<updateRoleResponse>(getUpdateRoleUrl(roleId),
+  return apiFetch<updateRoleResponse>(getUpdateRoleUrl(roleId),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateRoleRequest)
   }
 );}
@@ -12371,25 +11313,11 @@ export const getCreateApiKeyUrl = () => {
 
 export const createApiKey = async (createApiKeyRequest: CreateApiKeyRequest, options?: Parameters<typeof apiFetch>[1]): Promise<createApiKeyResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<createApiKeyResponse>(getCreateApiKeyUrl(),
+  return apiFetch<createApiKeyResponse>(getCreateApiKeyUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createApiKeyRequest)
   }
 );}
@@ -12637,25 +11565,11 @@ export const getValidateWorkflowUrl = () => {
 
 export const validateWorkflow = async (validateWorkflowRequest: ValidateWorkflowRequest, options?: Parameters<typeof apiFetch>[1]): Promise<validateWorkflowResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<validateWorkflowResponse>(getValidateWorkflowUrl(),
+  return apiFetch<validateWorkflowResponse>(getValidateWorkflowUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(validateWorkflowRequest)
   }
 );}
@@ -12696,25 +11610,11 @@ export const getSimulateWorkflowUrl = () => {
 
 export const simulateWorkflow = async (simulateWorkflowRequest: SimulateWorkflowRequest, options?: Parameters<typeof apiFetch>[1]): Promise<simulateWorkflowResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<simulateWorkflowResponse>(getSimulateWorkflowUrl(),
+  return apiFetch<simulateWorkflowResponse>(getSimulateWorkflowUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(simulateWorkflowRequest)
   }
 );}
@@ -12765,25 +11665,11 @@ export const getSendTryItEmailsUrl = () => {
 
 export const sendTryItEmails = async (tryItEmailsRequest: TryItEmailsRequest, options?: Parameters<typeof apiFetch>[1]): Promise<sendTryItEmailsResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<sendTryItEmailsResponse>(getSendTryItEmailsUrl(),
+  return apiFetch<sendTryItEmailsResponse>(getSendTryItEmailsUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(tryItEmailsRequest)
   }
 );}
@@ -13253,25 +12139,11 @@ export const getRenameTagUrl = () => {
 
 export const renameTag = async (renameTagRequest: RenameTagRequest, options?: Parameters<typeof apiFetch>[1]): Promise<renameTagResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<renameTagResponse>(getRenameTagUrl(),
+  return apiFetch<renameTagResponse>(getRenameTagUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(renameTagRequest)
   }
 );}
@@ -13327,25 +12199,11 @@ export const getMergeTagUrl = () => {
 
 export const mergeTag = async (mergeTagRequest: MergeTagRequest, options?: Parameters<typeof apiFetch>[1]): Promise<mergeTagResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<mergeTagResponse>(getMergeTagUrl(),
+  return apiFetch<mergeTagResponse>(getMergeTagUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(mergeTagRequest)
   }
 );}
@@ -13681,25 +12539,11 @@ export const getSubmitScorecardUrl = (applicationId: string,) => {
 export const submitScorecard = async (applicationId: string,
     submitScorecardRequest: SubmitScorecardRequest, options?: Parameters<typeof apiFetch>[1]): Promise<submitScorecardResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<submitScorecardResponse>(getSubmitScorecardUrl(applicationId),
+  return apiFetch<submitScorecardResponse>(getSubmitScorecardUrl(applicationId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(submitScorecardRequest)
   }
 );}
@@ -13764,25 +12608,11 @@ export const getRequestScorecardUrl = (applicationId: string,) => {
 export const requestScorecard = async (applicationId: string,
     requestScorecardRequest: RequestScorecardRequest, options?: Parameters<typeof apiFetch>[1]): Promise<requestScorecardResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<requestScorecardResponse>(getRequestScorecardUrl(applicationId),
+  return apiFetch<requestScorecardResponse>(getRequestScorecardUrl(applicationId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(requestScorecardRequest)
   }
 );}
@@ -13889,25 +12719,11 @@ export const getCreateScorecardTemplateUrl = () => {
  */
 export const createScorecardTemplate = async (createScorecardTemplateRequest: CreateScorecardTemplateRequest, options?: Parameters<typeof apiFetch>[1]): Promise<createScorecardTemplateResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<createScorecardTemplateResponse>(getCreateScorecardTemplateUrl(),
+  return apiFetch<createScorecardTemplateResponse>(getCreateScorecardTemplateUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createScorecardTemplateRequest)
   }
 );}
@@ -14025,25 +12841,11 @@ export const getUpdateScorecardTemplateUrl = (templateId: string,) => {
 export const updateScorecardTemplate = async (templateId: string,
     updateScorecardTemplateRequest: UpdateScorecardTemplateRequest, options?: Parameters<typeof apiFetch>[1]): Promise<updateScorecardTemplateResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<updateScorecardTemplateResponse>(getUpdateScorecardTemplateUrl(templateId),
+  return apiFetch<updateScorecardTemplateResponse>(getUpdateScorecardTemplateUrl(templateId),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateScorecardTemplateRequest)
   }
 );}
@@ -14343,25 +13145,11 @@ export const getCreateFormTemplateUrl = () => {
  */
 export const createFormTemplate = async (createFormTemplateRequest: CreateFormTemplateRequest, options?: Parameters<typeof apiFetch>[1]): Promise<createFormTemplateResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<createFormTemplateResponse>(getCreateFormTemplateUrl(),
+  return apiFetch<createFormTemplateResponse>(getCreateFormTemplateUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createFormTemplateRequest)
   }
 );}
@@ -14546,25 +13334,11 @@ export const getCreateFormTemplateVersionUrl = (formId: string,) => {
 export const createFormTemplateVersion = async (formId: string,
     createFormTemplateVersionRequest: CreateFormTemplateVersionRequest, options?: Parameters<typeof apiFetch>[1]): Promise<createFormTemplateVersionResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<createFormTemplateVersionResponse>(getCreateFormTemplateVersionUrl(formId),
+  return apiFetch<createFormTemplateVersionResponse>(getCreateFormTemplateVersionUrl(formId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createFormTemplateVersionRequest)
   }
 );}
@@ -14686,25 +13460,11 @@ export const updateFormTemplateVersion = async (formId: string,
     version: number,
     updateFormTemplateVersionRequest: UpdateFormTemplateVersionRequest, options?: Parameters<typeof apiFetch>[1]): Promise<updateFormTemplateVersionResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<updateFormTemplateVersionResponse>(getUpdateFormTemplateVersionUrl(formId,version),
+  return apiFetch<updateFormTemplateVersionResponse>(getUpdateFormTemplateVersionUrl(formId,version),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateFormTemplateVersionRequest)
   }
 );}
@@ -14841,25 +13601,11 @@ export const applyFormToTemplates = async (formId: string,
     version: number,
     applyFormToTemplatesRequest: ApplyFormToTemplatesRequest, options?: Parameters<typeof apiFetch>[1]): Promise<applyFormToTemplatesResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<applyFormToTemplatesResponse>(getApplyFormToTemplatesUrl(formId,version),
+  return apiFetch<applyFormToTemplatesResponse>(getApplyFormToTemplatesUrl(formId,version),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(applyFormToTemplatesRequest)
   }
 );}
@@ -15173,25 +13919,11 @@ export const getCreateWebhookEndpointUrl = () => {
 
 export const createWebhookEndpoint = async (createWebhookEndpointRequest: CreateWebhookEndpointRequest, options?: Parameters<typeof apiFetch>[1]): Promise<createWebhookEndpointResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<createWebhookEndpointResponse>(getCreateWebhookEndpointUrl(),
+  return apiFetch<createWebhookEndpointResponse>(getCreateWebhookEndpointUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createWebhookEndpointRequest)
   }
 );}
@@ -15293,25 +14025,11 @@ export const getUpdateWebhookEndpointUrl = (endpointId: string,) => {
 export const updateWebhookEndpoint = async (endpointId: string,
     updateWebhookEndpointRequest: UpdateWebhookEndpointRequest, options?: Parameters<typeof apiFetch>[1]): Promise<updateWebhookEndpointResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<updateWebhookEndpointResponse>(getUpdateWebhookEndpointUrl(endpointId),
+  return apiFetch<updateWebhookEndpointResponse>(getUpdateWebhookEndpointUrl(endpointId),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateWebhookEndpointRequest)
   }
 );}
@@ -15832,25 +14550,11 @@ export const getUpdateSlackChannelUrl = () => {
 
 export const updateSlackChannel = async (updateSlackChannelRequest: UpdateSlackChannelRequest, options?: Parameters<typeof apiFetch>[1]): Promise<updateSlackChannelResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<updateSlackChannelResponse>(getUpdateSlackChannelUrl(),
+  return apiFetch<updateSlackChannelResponse>(getUpdateSlackChannelUrl(),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateSlackChannelRequest)
   }
 );}
@@ -15946,25 +14650,11 @@ export const getStartSlackLinkUrl = () => {
 
 export const startSlackLink = async (startSlackLinkRequest: StartSlackLinkRequest, options?: Parameters<typeof apiFetch>[1]): Promise<startSlackLinkResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<startSlackLinkResponse>(getStartSlackLinkUrl(),
+  return apiFetch<startSlackLinkResponse>(getStartSlackLinkUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(startSlackLinkRequest)
   }
 );}
@@ -16005,25 +14695,11 @@ export const getUpdateSlackAccountUrl = () => {
 
 export const updateSlackAccount = async (updateSlackAccountRequest: UpdateSlackAccountRequest, options?: Parameters<typeof apiFetch>[1]): Promise<updateSlackAccountResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<updateSlackAccountResponse>(getUpdateSlackAccountUrl(),
+  return apiFetch<updateSlackAccountResponse>(getUpdateSlackAccountUrl(),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateSlackAccountRequest)
   }
 );}
@@ -16169,25 +14845,11 @@ export const getStartBillingCheckoutUrl = () => {
 
 export const startBillingCheckout = async (startBillingCheckoutRequest: StartBillingCheckoutRequest, options?: Parameters<typeof apiFetch>[1]): Promise<startBillingCheckoutResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<startBillingCheckoutResponse>(getStartBillingCheckoutUrl(),
+  return apiFetch<startBillingCheckoutResponse>(getStartBillingCheckoutUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(startBillingCheckoutRequest)
   }
 );}
@@ -16248,25 +14910,11 @@ export const getPreviewBillingPlanChangeUrl = () => {
 
 export const previewBillingPlanChange = async (previewBillingPlanChangeRequest: PreviewBillingPlanChangeRequest, options?: Parameters<typeof apiFetch>[1]): Promise<previewBillingPlanChangeResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<previewBillingPlanChangeResponse>(getPreviewBillingPlanChangeUrl(),
+  return apiFetch<previewBillingPlanChangeResponse>(getPreviewBillingPlanChangeUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(previewBillingPlanChangeRequest)
   }
 );}
@@ -16327,25 +14975,11 @@ export const getChangeBillingPlanUrl = () => {
 
 export const changeBillingPlan = async (changeBillingPlanRequest: ChangeBillingPlanRequest, options?: Parameters<typeof apiFetch>[1]): Promise<changeBillingPlanResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<changeBillingPlanResponse>(getChangeBillingPlanUrl(),
+  return apiFetch<changeBillingPlanResponse>(getChangeBillingPlanUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(changeBillingPlanRequest)
   }
 );}
@@ -16730,25 +15364,11 @@ export const getStartAiCreditCheckoutUrl = () => {
 
 export const startAiCreditCheckout = async (startAiCreditCheckoutRequest: StartAiCreditCheckoutRequest, options?: Parameters<typeof apiFetch>[1]): Promise<startAiCreditCheckoutResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<startAiCreditCheckoutResponse>(getStartAiCreditCheckoutUrl(),
+  return apiFetch<startAiCreditCheckoutResponse>(getStartAiCreditCheckoutUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(startAiCreditCheckoutRequest)
   }
 );}
@@ -16799,25 +15419,11 @@ export const getUpdateAiCreditSettingsUrl = () => {
 
 export const updateAiCreditSettings = async (updateAiCreditSettingsRequest: UpdateAiCreditSettingsRequest, options?: Parameters<typeof apiFetch>[1]): Promise<updateAiCreditSettingsResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<updateAiCreditSettingsResponse>(getUpdateAiCreditSettingsUrl(),
+  return apiFetch<updateAiCreditSettingsResponse>(getUpdateAiCreditSettingsUrl(),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateAiCreditSettingsRequest)
   }
 );}
@@ -17258,25 +15864,11 @@ export const getStartCalendarConnectUrl = () => {
 
 export const startCalendarConnect = async (startCalendarConnectRequest: StartCalendarConnectRequest, options?: Parameters<typeof apiFetch>[1]): Promise<startCalendarConnectResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<startCalendarConnectResponse>(getStartCalendarConnectUrl(),
+  return apiFetch<startCalendarConnectResponse>(getStartCalendarConnectUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(startCalendarConnectRequest)
   }
 );}
@@ -17395,25 +15987,11 @@ export const getScheduleInterviewUrl = (applicationId: string,) => {
 export const scheduleInterview = async (applicationId: string,
     scheduleInterviewRequest: ScheduleInterviewRequest, options?: Parameters<typeof apiFetch>[1]): Promise<scheduleInterviewResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<scheduleInterviewResponse>(getScheduleInterviewUrl(applicationId),
+  return apiFetch<scheduleInterviewResponse>(getScheduleInterviewUrl(applicationId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(scheduleInterviewRequest)
   }
 );}
@@ -17570,25 +16148,11 @@ export const getOfferNewInterviewTimesUrl = (interviewId: string,) => {
 export const offerNewInterviewTimes = async (interviewId: string,
     offerNewInterviewTimesRequest: OfferNewInterviewTimesRequest, options?: Parameters<typeof apiFetch>[1]): Promise<offerNewInterviewTimesResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<offerNewInterviewTimesResponse>(getOfferNewInterviewTimesUrl(interviewId),
+  return apiFetch<offerNewInterviewTimesResponse>(getOfferNewInterviewTimesUrl(interviewId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(offerNewInterviewTimesRequest)
   }
 );}
@@ -17650,25 +16214,11 @@ export const getChangeInterviewOptionUrl = (interviewId: string,) => {
 export const changeInterviewOption = async (interviewId: string,
     changeInterviewOptionRequest: ChangeInterviewOptionRequest, options?: Parameters<typeof apiFetch>[1]): Promise<changeInterviewOptionResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<changeInterviewOptionResponse>(getChangeInterviewOptionUrl(interviewId),
+  return apiFetch<changeInterviewOptionResponse>(getChangeInterviewOptionUrl(interviewId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(changeInterviewOptionRequest)
   }
 );}
@@ -17720,25 +16270,11 @@ export const getBookInterviewTimeUrl = (interviewId: string,) => {
 export const bookInterviewTime = async (interviewId: string,
     bookInterviewTimeRequest: BookInterviewTimeRequest, options?: Parameters<typeof apiFetch>[1]): Promise<bookInterviewTimeResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<bookInterviewTimeResponse>(getBookInterviewTimeUrl(interviewId),
+  return apiFetch<bookInterviewTimeResponse>(getBookInterviewTimeUrl(interviewId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(bookInterviewTimeRequest)
   }
 );}
@@ -17795,25 +16331,11 @@ export const getAskForMoreInterviewTimesUrl = (interviewId: string,) => {
 export const askForMoreInterviewTimes = async (interviewId: string,
     askForMoreTimesRequest: AskForMoreTimesRequest, options?: Parameters<typeof apiFetch>[1]): Promise<askForMoreInterviewTimesResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<askForMoreInterviewTimesResponse>(getAskForMoreInterviewTimesUrl(interviewId),
+  return apiFetch<askForMoreInterviewTimesResponse>(getAskForMoreInterviewTimesUrl(interviewId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(askForMoreTimesRequest)
   }
 );}
@@ -17864,25 +16386,11 @@ export const getPreviewInterviewOpenTimesUrl = () => {
 
 export const previewInterviewOpenTimes = async (openTimesRequest: OpenTimesRequest, options?: Parameters<typeof apiFetch>[1]): Promise<previewInterviewOpenTimesResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<previewInterviewOpenTimesResponse>(getPreviewInterviewOpenTimesUrl(),
+  return apiFetch<previewInterviewOpenTimesResponse>(getPreviewInterviewOpenTimesUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(openTimesRequest)
   }
 );}
@@ -17933,25 +16441,11 @@ export const getListInterviewersFreeUrl = () => {
 
 export const listInterviewersFree = async (freeTimesRequest: FreeTimesRequest, options?: Parameters<typeof apiFetch>[1]): Promise<listInterviewersFreeResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<listInterviewersFreeResponse>(getListInterviewersFreeUrl(),
+  return apiFetch<listInterviewersFreeResponse>(getListInterviewersFreeUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(freeTimesRequest)
   }
 );}
@@ -18037,25 +16531,11 @@ export const getCreateEmailTemplateUrl = () => {
 
 export const createEmailTemplate = async (createEmailTemplateRequest: CreateEmailTemplateRequest, options?: Parameters<typeof apiFetch>[1]): Promise<createEmailTemplateResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<createEmailTemplateResponse>(getCreateEmailTemplateUrl(),
+  return apiFetch<createEmailTemplateResponse>(getCreateEmailTemplateUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createEmailTemplateRequest)
   }
 );}
@@ -18157,25 +16637,11 @@ export const getUpdateEmailTemplateUrl = (templateId: string,) => {
 export const updateEmailTemplate = async (templateId: string,
     updateEmailTemplateRequest: UpdateEmailTemplateRequest, options?: Parameters<typeof apiFetch>[1]): Promise<updateEmailTemplateResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<updateEmailTemplateResponse>(getUpdateEmailTemplateUrl(templateId),
+  return apiFetch<updateEmailTemplateResponse>(getUpdateEmailTemplateUrl(templateId),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateEmailTemplateRequest)
   }
 );}
@@ -18435,25 +16901,11 @@ export const getPreviewEmailTemplateUrl = () => {
 
 export const previewEmailTemplate = async (emailTemplateDraft: EmailTemplateDraft, options?: Parameters<typeof apiFetch>[1]): Promise<previewEmailTemplateResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<previewEmailTemplateResponse>(getPreviewEmailTemplateUrl(),
+  return apiFetch<previewEmailTemplateResponse>(getPreviewEmailTemplateUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(emailTemplateDraft)
   }
 );}
@@ -18504,25 +16956,11 @@ export const getSendTestEmailUrl = () => {
 
 export const sendTestEmail = async (emailTemplateDraft: EmailTemplateDraft, options?: Parameters<typeof apiFetch>[1]): Promise<sendTestEmailResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<sendTestEmailResponse>(getSendTestEmailUrl(),
+  return apiFetch<sendTestEmailResponse>(getSendTestEmailUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(emailTemplateDraft)
   }
 );}
@@ -18568,25 +17006,11 @@ export const getPreviewApplicationEmailUrl = () => {
 
 export const previewApplicationEmail = async (applicationEmailDraft: ApplicationEmailDraft, options?: Parameters<typeof apiFetch>[1]): Promise<previewApplicationEmailResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<previewApplicationEmailResponse>(getPreviewApplicationEmailUrl(),
+  return apiFetch<previewApplicationEmailResponse>(getPreviewApplicationEmailUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(applicationEmailDraft)
   }
 );}
@@ -18637,25 +17061,11 @@ export const getSendEmailsUrl = () => {
 
 export const sendEmails = async (sendEmailsRequest: SendEmailsRequest, options?: Parameters<typeof apiFetch>[1]): Promise<sendEmailsResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<sendEmailsResponse>(getSendEmailsUrl(),
+  return apiFetch<sendEmailsResponse>(getSendEmailsUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(sendEmailsRequest)
   }
 );}
@@ -18981,25 +17391,11 @@ export const getSetOrganizationSendingDomainUrl = () => {
 
 export const setOrganizationSendingDomain = async (setSendingDomainRequest: SetSendingDomainRequest, options?: Parameters<typeof apiFetch>[1]): Promise<setOrganizationSendingDomainResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<setOrganizationSendingDomainResponse>(getSetOrganizationSendingDomainUrl(),
+  return apiFetch<setOrganizationSendingDomainResponse>(getSetOrganizationSendingDomainUrl(),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(setSendingDomainRequest)
   }
 );}
@@ -19257,25 +17653,11 @@ export const getKeepInMindUrl = () => {
 
 export const keepInMind = async (keepInMindRequest: KeepInMindRequest, options?: Parameters<typeof apiFetch>[1]): Promise<keepInMindResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<keepInMindResponse>(getKeepInMindUrl(),
+  return apiFetch<keepInMindResponse>(getKeepInMindUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(keepInMindRequest)
   }
 );}
@@ -19327,25 +17709,11 @@ export const getEditSavedNoteUrl = (candidateId: string,) => {
 export const editSavedNote = async (candidateId: string,
     editSavedNoteRequest: EditSavedNoteRequest, options?: Parameters<typeof apiFetch>[1]): Promise<editSavedNoteResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<editSavedNoteResponse>(getEditSavedNoteUrl(candidateId),
+  return apiFetch<editSavedNoteResponse>(getEditSavedNoteUrl(candidateId),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(editSavedNoteRequest)
   }
 );}
@@ -19451,25 +17819,11 @@ export const getRemoveFromTalentPoolUrl = (candidateId: string,) => {
 export const removeFromTalentPool = async (candidateId: string,
     removeFromTalentPoolRequest: RemoveFromTalentPoolRequest, options?: Parameters<typeof apiFetch>[1]): Promise<removeFromTalentPoolResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<removeFromTalentPoolResponse>(getRemoveFromTalentPoolUrl(candidateId),
+  return apiFetch<removeFromTalentPoolResponse>(getRemoveFromTalentPoolUrl(candidateId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(removeFromTalentPoolRequest)
   }
 );}
@@ -19515,25 +17869,11 @@ export const getPreviewTalentPoolInvitationUrl = () => {
 
 export const previewTalentPoolInvitation = async (invitationPreviewRequest: InvitationPreviewRequest, options?: Parameters<typeof apiFetch>[1]): Promise<previewTalentPoolInvitationResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<previewTalentPoolInvitationResponse>(getPreviewTalentPoolInvitationUrl(),
+  return apiFetch<previewTalentPoolInvitationResponse>(getPreviewTalentPoolInvitationUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(invitationPreviewRequest)
   }
 );}
@@ -19584,25 +17924,11 @@ export const getInviteToApplyUrl = () => {
 
 export const inviteToApply = async (inviteToApplyRequest: InviteToApplyRequest, options?: Parameters<typeof apiFetch>[1]): Promise<inviteToApplyResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<inviteToApplyResponse>(getInviteToApplyUrl(),
+  return apiFetch<inviteToApplyResponse>(getInviteToApplyUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(inviteToApplyRequest)
   }
 );}
@@ -19653,25 +17979,11 @@ export const getAddFromTalentPoolUrl = () => {
 
 export const addFromTalentPool = async (addFromTalentPoolRequest: AddFromTalentPoolRequest, options?: Parameters<typeof apiFetch>[1]): Promise<addFromTalentPoolResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<addFromTalentPoolResponse>(getAddFromTalentPoolUrl(),
+  return apiFetch<addFromTalentPoolResponse>(getAddFromTalentPoolUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(addFromTalentPoolRequest)
   }
 );}
@@ -19925,25 +18237,11 @@ export const getDecideOAuthAuthorizationUrl = () => {
 
 export const decideOAuthAuthorization = async (oAuthAuthorizeRequest: OAuthAuthorizeRequest, options?: Parameters<typeof apiFetch>[1]): Promise<decideOAuthAuthorizationResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiFetch<decideOAuthAuthorizationResponse>(getDecideOAuthAuthorizationUrl(),
+  return apiFetch<decideOAuthAuthorizationResponse>(getDecideOAuthAuthorizationUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(oAuthAuthorizeRequest)
   }
 );}

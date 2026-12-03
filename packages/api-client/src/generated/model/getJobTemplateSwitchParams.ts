@@ -6,5 +6,5 @@
  */
 
 export type GetJobTemplateSwitchParams = {
-templateVersionId: string;
+  templateVersionId: string;
 };

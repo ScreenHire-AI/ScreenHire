@@ -165,6 +165,7 @@ describe('candidates page', () => {
     await waitFor(() => expect(names()).toEqual(['Casey Morgan', 'Jordan Lee', 'Riley Shaw', 'Sam Taylor']));
     expect(within(filters).getByRole('button', { name: 'Job: 2 chosen' })).toBeInTheDocument();
     await fireEvent.keyDown(jobs, { key: 'Escape' });
+    await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
 
     // Stages are matched by name across the picked jobs.
     await fireEvent.pointerDown(within(filters).getByRole('button', { name: 'Stage: All' }), { button: 0, pointerType: 'mouse' });

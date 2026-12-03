@@ -6,6 +6,6 @@
  */
 
 export type GetEmailTemplateHistoryParams = {
-before?: string;
-limit?: number;
+  before?: string;
+  limit?: number;
 };

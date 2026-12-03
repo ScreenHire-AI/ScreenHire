@@ -6,5 +6,5 @@
  */
 
 export type DeleteTagParams = {
-tag?: string;
+  tag?: string;
 };

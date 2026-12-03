@@ -1,4 +1,4 @@
-import { DefaultHttpClient, HttpError, HubConnectionBuilder, LogLevel, NullLogger, type HttpRequest, type HttpResponse } from '@microsoft/signalr';
+import { DefaultHttpClient, HubConnectionBuilder, LogLevel, NullLogger, type HttpRequest, type HttpResponse } from '@microsoft/signalr';
 import { reconnectDelay } from './backoff.js';
 import { parseRealtimeEvent, type RealtimeEvent } from './events.js';
 
@@ -49,7 +49,8 @@ const stableConnectionMs = 10_000;
 
 /**
  * SignalR's own HTTP client, plus a report of every 401. SignalR wraps a failed negotiate in an error that drops the
- * status code, so the client cannot tell "signed out" from "API down" by the error `start()` rejects with.
+ * status code, so the client cannot tell "signed out" from "API down" by the error `start()` rejects with. From
+ * SignalR 11 the HTTP client resolves with any completed response, so the 401 is read from its status.
  */
 class SessionAwareHttpClient extends DefaultHttpClient {
   readonly #onUnauthorized: () => void;
@@ -60,15 +61,12 @@ class SessionAwareHttpClient extends DefaultHttpClient {
   }
 
   override async send(request: HttpRequest): Promise<HttpResponse> {
-    try {
-      return await super.send(request);
-    } catch (error) {
-      if (error instanceof HttpError && error.statusCode === 401) {
-        this.#onUnauthorized();
-      }
-
-      throw error;
+    const response = await super.send(request);
+    if (response.statusCode === 401) {
+      this.#onUnauthorized();
     }
+
+    return response;
   }
 }
 
@@ -207,7 +205,7 @@ export class RealtimeClient {
         return;
       }
 
-      if (this.#sessionGone || (error instanceof HttpError && error.statusCode === 401)) {
+      if (this.#sessionGone) {
         this.#signedOut();
         return;
       }

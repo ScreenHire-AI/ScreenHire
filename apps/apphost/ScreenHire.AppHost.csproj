@@ -1,8 +1,14 @@
-<Project Sdk="Aspire.AppHost.Sdk/13.6.5">
+<Project Sdk="Aspire.AppHost.Sdk/17.0.0">
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <AspireUseCliBundle>true</AspireUseCliBundle>
+    <!-- Aspire 17 marks this SDK and AddProject obsolete in favour of Aspire.Hosting.Dotnet's AddDotnetProject. We keep
+         both while two open bugs stand: on Windows every second `aspire start` fails the coordinated build
+         (microsoft/aspire#22560), and AddDotnetProject fails azd provision (microsoft/aspire#22550). The SDK also generates
+         the Projects.* metadata the tests start the AppHost from, and the fixtures select the api and worker with
+         OfType<ProjectResource>(). -->
+    <SuppressAspireAppHostSdkObsoleteWarning>true</SuppressAspireAppHostSdkObsoleteWarning>
     <UserSecretsId>0f20fcde-e6bb-4cf8-a5aa-fc7ed1b8c59a</UserSecretsId>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
   </PropertyGroup>

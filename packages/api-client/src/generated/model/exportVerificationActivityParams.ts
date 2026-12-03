@@ -9,9 +9,9 @@ import type { CheckGroup } from './checkGroup.ts';
 import type { VerificationActivityOutcome } from './verificationActivityOutcome.ts';
 
 export type ExportVerificationActivityParams = {
-from?: string;
-to?: string;
-group?: CheckGroup;
-keySource?: AiKeySource;
-outcome?: VerificationActivityOutcome;
+  from?: string;
+  to?: string;
+  group?: CheckGroup;
+  keySource?: AiKeySource;
+  outcome?: VerificationActivityOutcome;
 };

@@ -322,6 +322,7 @@
                         <ChevronDownIcon aria-hidden="true" class="size-4 shrink-0 text-muted-foreground" />
                       </Popover.Trigger>
                       <Popover.Content
+                        aria-label={`Value for condition ${ruleIndex + 1}`}
                         align="start"
                         collisionPadding={16}
                         class="w-72 max-w-[calc(100vw-2rem)] gap-1 p-1"

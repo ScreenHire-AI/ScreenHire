@@ -79,6 +79,7 @@
     {#if blank.adds}<PlusIcon aria-hidden="true" class="size-3.5 shrink-0" />{/if}<span class="min-w-0 break-words">{shownText}</span>{#if !blank.adds}<ChevronDownIcon aria-hidden="true" class={cn('size-3.5 shrink-0 text-muted-foreground transition-transform motion-reduce:transition-none', open && 'rotate-180')} />{/if}
   </Popover.Trigger>
   <Popover.Content
+    aria-label={blank.name}
     align="start"
     collisionPadding={16}
     class="w-72 max-w-[calc(100vw-2rem)] gap-1 p-1"

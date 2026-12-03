@@ -6,6 +6,6 @@
  */
 
 export type GetScorecardTemplateHistoryParams = {
-before?: string;
-limit?: number;
+  before?: string;
+  limit?: number;
 };

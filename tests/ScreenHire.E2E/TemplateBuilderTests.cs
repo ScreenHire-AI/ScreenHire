@@ -831,8 +831,11 @@ public sealed class TemplateBuilderTests(E2EFixture fixture) : BrowserTest(fixtu
         await TabUntilFocusedAsync(recipes.GetByRole(AriaRole.Button, new() { Name = "Write your own" }));
         await Page.Keyboard.PressAsync("Enter");
 
-        // The automation as a sentence, opened at its trigger, an arriving application. Its name is the sheet's title.
-        var sheet = Page.GetByRole(AriaRole.Dialog);
+        // The automation as a sentence, opened at its trigger, an arriving application. Its name is the sheet's title, which
+        // changes below, so the sheet is the dialog that holds the Name field: a step picker's popover is a dialog too, and
+        // it can still be leaving when the sheet closes.
+        var nameField = Page.GetByRole(AriaRole.Textbox, new() { Name = "Name", Exact = true });
+        var sheet = Page.GetByRole(AriaRole.Dialog).Filter(new() { Has = nameField });
         await Expect(sheet.GetByRole(AriaRole.Button, new() { Name = "Trigger: someone applies" })).ToBeFocusedAsync();
         var name = sheet.GetByRole(AriaRole.Textbox, new() { Name = "Name", Exact = true });
         await Expect(name).ToHaveValueAsync("When someone applies");
@@ -853,6 +856,8 @@ public sealed class TemplateBuilderTests(E2EFixture fixture) : BrowserTest(fixtu
         await Expect(sheet.GetByRole(AriaRole.Button, new() { Name = "Action 1: ask" })).ToBeVisibleAsync();
         await Page.Keyboard.PressAsync("Escape");
         await Expect(sheet).ToBeHiddenAsync();
+        // The step picker's closed popover leaves the page with it, not only the screen.
+        await Expect(Page.GetByRole(AriaRole.Dialog)).ToHaveCountAsync(0);
         await ExpectNoProblemsAsync();
 
         // The focus is on the new automation. A plus on its line offers what a condition can check, and the one chosen opens the

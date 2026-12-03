@@ -6,6 +6,6 @@
  */
 
 export type GetSavedNoteHistoryParams = {
-before?: string;
-limit?: number;
+  before?: string;
+  limit?: number;
 };

@@ -11,19 +11,19 @@
     "test": "vitest run --fsModuleCachePath=node_modules/.vitest-cache"
   },
   "dependencies": {
-    "@astrojs/node": "^11.1.8",
-    "@astrojs/svelte": "^9.1.2",
+    "@astrojs/node": "^11.1.15",
+    "@astrojs/svelte": "^9.1.6",
     "@screenhire/api-client": "workspace:*",
     "@screenhire/telemetry": "workspace:*",
     "@screenhire/ui": "workspace:*",
-    "astro": "^7.4.7",
-    "svelte": "^5.57.2"
+    "astro": "^7.4.14",
+    "svelte": "^5.57.3"
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.10",
-    "@tailwindcss/vite": "^4.3.3",
-    "tailwindcss": "^4.3.3",
+    "@astrojs/check": "^0.9.12",
+    "@tailwindcss/vite": "^4.3.5",
+    "tailwindcss": "^4.3.5",
     "typescript": "~6.0.3",
-    "vitest": "^5.0.5"
+    "vitest": "^5.1.2"
   }
 }

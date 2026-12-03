@@ -108,6 +108,26 @@ public sealed class OrganizationModelsTests
         System.Text.Json.JsonSerializer.Serialize(result).Should().NotContain("leak");
     }
 
+    // Anthropic's own SDK throws its own exceptions (reworked in 13.5), and sends the key as a bearer header from 13.
+    [Theory]
+    [InlineData(HttpStatusCode.Unauthorized, ModelProblem.InvalidKey)]
+    [InlineData(HttpStatusCode.Forbidden, ModelProblem.InvalidKey)]
+    [InlineData(HttpStatusCode.NotFound, ModelProblem.ModelNotFound)]
+    public async Task A_failed_anthropic_test_is_worded_the_same_way(HttpStatusCode status, ModelProblem expected)
+    {
+        var handler = new Replay(_ => new HttpResponseMessage(status)
+        {
+            Content = new StringContent("""{"type":"error","error":{"type":"authentication_error","message":"invalid x-api-key sk-ant-leak"}}""", Encoding.UTF8, "application/json"),
+        });
+        using var models = new OrganizationModels(Options(LlmProvider.Anthropic), new HttpClient(handler));
+
+        var result = await models.TestAsync(new ModelEndpoint(ModelProvider.Anthropic, null, "sk-ant-leak", "m"), Ct);
+
+        result.Should().Be(ModelTestResult.Failed(expected));
+        System.Text.Json.JsonSerializer.Serialize(result).Should().NotContain("leak");
+        handler.Requests.Should().NotBeEmpty().And.OnlyContain(r => r.Authorization == "Bearer sk-ant-leak");
+    }
+
     [Fact]
     public async Task A_provider_that_offers_no_list_is_not_a_listing_and_the_person_types_a_model()
     {

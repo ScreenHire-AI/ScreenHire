@@ -6,6 +6,6 @@
  */
 
 export type GetRoleHistoryParams = {
-before?: string;
-limit?: number;
+  before?: string;
+  limit?: number;
 };

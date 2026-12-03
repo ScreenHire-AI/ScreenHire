@@ -6,6 +6,6 @@
  */
 
 export type GetOrganizationSendingDomainHistoryParams = {
-before?: string;
-limit?: number;
+  before?: string;
+  limit?: number;
 };

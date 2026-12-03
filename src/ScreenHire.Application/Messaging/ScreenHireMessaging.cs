@@ -159,7 +159,8 @@ public static class ScreenHireMessaging
         // The inbox is the API's own (settings.Schema), so the worker's durability agent never sees these envelopes.
         // Postgres queues are polled, and an idle listener otherwise waits ScheduledJobPollingTime (5 s) between polls:
         // too long for a live update, which is the one message whose latency people see.
-        opts.ListenToPostgresqlQueue(settings.RealtimeQueue).UseDurableInbox().PollingInterval(settings.RealtimePollingInterval);
+        opts.ListenToPostgresqlQueue(settings.RealtimeQueue).UseDurableInbox().PollingInterval(settings.RealtimePollingInterval)
+            .ScheduledMessagePollingInterval(settings.QueueScheduledPollingInterval);
 
         if (tenantEventHandler is not null)
         {
@@ -225,7 +226,8 @@ public static class ScreenHireMessaging
         UsePostgres(opts, connectionString, settings);
         // Polled, like the real-time queue: a chain of events (an automation moving an application, which raises the next
         // ApplicationMoved) waits one idle poll per hop, so the default 5 s adds up.
-        opts.ListenToPostgresqlQueue(settings.WorkerQueue).UseDurableInbox().PollingInterval(settings.WorkerPollingInterval);
+        opts.ListenToPostgresqlQueue(settings.WorkerQueue).UseDurableInbox().PollingInterval(settings.WorkerPollingInterval)
+            .ScheduledMessagePollingInterval(settings.QueueScheduledPollingInterval);
         RouteTenantEvents(opts, settings);
 
         // Messages a handler publishes to another handler in the worker go through durable local queues, so they

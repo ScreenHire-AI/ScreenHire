@@ -6,5 +6,5 @@
  */
 
 export type GetPublicInterviewParams = {
-tz?: string;
+  tz?: string;
 };

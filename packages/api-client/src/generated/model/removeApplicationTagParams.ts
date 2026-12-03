@@ -6,5 +6,5 @@
  */
 
 export type RemoveApplicationTagParams = {
-tag?: string;
+  tag?: string;
 };

@@ -343,6 +343,26 @@ import type { ErrorType } from '../http.ts';
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
+const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
+  for (const source of sources.reverse()) {
+    if (!source) continue;
+    const entries = source instanceof Headers
+      ? source.entries()
+      : Symbol.iterator in source
+        ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
+        : Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(source);
+    const layer: [string, string | readonly string[]][] = [];
+    for (const [name, value] of entries) {
+      if (value !== undefined && !seen.has(name.toLowerCase())) layer.push([name, typeof value === 'object' ? value : String(value)]);
+    }
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
+  }
+  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
+};
+
 
 export type createPublicApplicationDraftResponse201 = {
   data: PublicApplicationDraftReceipt
@@ -394,25 +414,11 @@ export const createPublicApplicationDraft = async (organizationSlug: string,
     jobId: string,
     publicApplicationDraftRequest: PublicApplicationDraftRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<createPublicApplicationDraftResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<createPublicApplicationDraftResponseSuccess>(getCreatePublicApplicationDraftUrl(organizationSlug,jobId),
+  return apiQueryFetch<createPublicApplicationDraftResponseSuccess>(getCreatePublicApplicationDraftUrl(organizationSlug,jobId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(publicApplicationDraftRequest)
   }
 );}
@@ -516,25 +522,11 @@ export const sendPublicTelemetry = async (organizationSlug: string,
     jobId: string,
     telemetrySnapshotInput: TelemetrySnapshotInput, options?: Parameters<typeof apiQueryFetch>[1]): Promise<sendPublicTelemetryResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<sendPublicTelemetryResponseSuccess>(getSendPublicTelemetryUrl(organizationSlug,jobId),
+  return apiQueryFetch<sendPublicTelemetryResponseSuccess>(getSendPublicTelemetryUrl(organizationSlug,jobId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(telemetrySnapshotInput)
   }
 );}
@@ -657,7 +649,6 @@ export type ListSandboxListingsQueryResult = NonNullable<Awaited<ReturnType<type
 export type ListSandboxListingsQueryError = ErrorType<void>
 
 
-
 export function createListSandboxListings<TData = Awaited<ReturnType<typeof listSandboxListings>>, TError = ErrorType<void>>(
  organizationSlug: () =>  string, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof listSandboxListings>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -749,7 +740,6 @@ export type GetPublicHeadingFontFileQueryResult = NonNullable<Awaited<ReturnType
 export type GetPublicHeadingFontFileQueryError = ErrorType<void>
 
 
-
 export function createGetPublicHeadingFontFile<TData = Awaited<ReturnType<typeof getPublicHeadingFontFile>>, TError = ErrorType<void>>(
  fontId: () =>  string,
     fileName: () =>  string, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getPublicHeadingFontFile>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
@@ -839,7 +829,6 @@ export type GetUserPhotoQueryResult = NonNullable<Awaited<ReturnType<typeof getU
 export type GetUserPhotoQueryError = ErrorType<void>
 
 
-
 export function createGetUserPhoto<TData = Awaited<ReturnType<typeof getUserPhoto>>, TError = ErrorType<void>>(
  userId: () =>  string, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getUserPhoto>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -925,7 +914,6 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 export type ListAutomationIssuesQueryResult = NonNullable<Awaited<ReturnType<typeof listAutomationIssues>>>
 export type ListAutomationIssuesQueryError = ErrorType<void>
-
 
 
 export function createListAutomationIssues<TData = Awaited<ReturnType<typeof listAutomationIssues>>, TError = ErrorType<void>>(
@@ -1015,7 +1003,6 @@ export type GetTemplateUsageQueryResult = NonNullable<Awaited<ReturnType<typeof 
 export type GetTemplateUsageQueryError = ErrorType<void>
 
 
-
 export function createGetTemplateUsage<TData = Awaited<ReturnType<typeof getTemplateUsage>>, TError = ErrorType<void>>(
   options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getTemplateUsage>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -1096,7 +1083,6 @@ export type GetMetaQueryResult = NonNullable<Awaited<ReturnType<typeof getMeta>>
 export type GetMetaQueryError = ErrorType<unknown>
 
 
-
 export function createGetMeta<TData = Awaited<ReturnType<typeof getMeta>>, TError = ErrorType<unknown>>(
   options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getMeta>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -1175,7 +1161,6 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 export type GetSignInMethodsQueryResult = NonNullable<Awaited<ReturnType<typeof getSignInMethods>>>
 export type GetSignInMethodsQueryError = ErrorType<unknown>
-
 
 
 export function createGetSignInMethods<TData = Awaited<ReturnType<typeof getSignInMethods>>, TError = ErrorType<unknown>>(
@@ -1265,7 +1250,6 @@ export type GetCurrentUserQueryResult = NonNullable<Awaited<ReturnType<typeof ge
 export type GetCurrentUserQueryError = ErrorType<void>
 
 
-
 export function createGetCurrentUser<TData = Awaited<ReturnType<typeof getCurrentUser>>, TError = ErrorType<void>>(
   options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getCurrentUser>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -1351,7 +1335,6 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 export type ListMyOrganizationsQueryResult = NonNullable<Awaited<ReturnType<typeof listMyOrganizations>>>
 export type ListMyOrganizationsQueryError = ErrorType<void>
-
 
 
 export function createListMyOrganizations<TData = Awaited<ReturnType<typeof listMyOrganizations>>, TError = ErrorType<void>>(
@@ -1447,7 +1430,6 @@ export type ChallengeProviderQueryResult = NonNullable<Awaited<ReturnType<typeof
 export type ChallengeProviderQueryError = ErrorType<void>
 
 
-
 export function createChallengeProvider<TData = Awaited<ReturnType<typeof challengeProvider>>, TError = ErrorType<void>>(
  provider: () =>  string,
     params?: () =>  ChallengeProviderParams, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof challengeProvider>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
@@ -1500,25 +1482,11 @@ export const getRequestMagicLinkUrl = () => {
 
 export const requestMagicLink = async (magicLinkRequest: MagicLinkRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<requestMagicLinkResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<requestMagicLinkResponseSuccess>(getRequestMagicLinkUrl(),
+  return apiQueryFetch<requestMagicLinkResponseSuccess>(getRequestMagicLinkUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(magicLinkRequest)
   }
 );}
@@ -1604,25 +1572,11 @@ export const getVerifyMagicLinkUrl = () => {
 
 export const verifyMagicLink = async (magicLinkVerification: MagicLinkVerification, options?: Parameters<typeof apiQueryFetch>[1]): Promise<verifyMagicLinkResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<verifyMagicLinkResponseSuccess>(getVerifyMagicLinkUrl(),
+  return apiQueryFetch<verifyMagicLinkResponseSuccess>(getVerifyMagicLinkUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(magicLinkVerification)
   }
 );}
@@ -1713,25 +1667,11 @@ export const getCompleteOnboardingUrl = () => {
 
 export const completeOnboarding = async (onboardingRequest: OnboardingRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<completeOnboardingResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<completeOnboardingResponseSuccess>(getCompleteOnboardingUrl(),
+  return apiQueryFetch<completeOnboardingResponseSuccess>(getCompleteOnboardingUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(onboardingRequest)
   }
 );}
@@ -1812,25 +1752,11 @@ export const getLookUpInvitationUrl = () => {
 
 export const lookUpInvitation = async (invitationLookup: InvitationLookup, options?: Parameters<typeof apiQueryFetch>[1]): Promise<lookUpInvitationResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<lookUpInvitationResponseSuccess>(getLookUpInvitationUrl(),
+  return apiQueryFetch<lookUpInvitationResponseSuccess>(getLookUpInvitationUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(invitationLookup)
   }
 );}
@@ -1911,25 +1837,11 @@ export const getAcceptInvitationUrl = () => {
 
 export const acceptInvitation = async (invitationAcceptance: InvitationAcceptance, options?: Parameters<typeof apiQueryFetch>[1]): Promise<acceptInvitationResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<acceptInvitationResponseSuccess>(getAcceptInvitationUrl(),
+  return apiQueryFetch<acceptInvitationResponseSuccess>(getAcceptInvitationUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(invitationAcceptance)
   }
 );}
@@ -2015,25 +1927,11 @@ export const getSwitchOrganizationUrl = () => {
 
 export const switchOrganization = async (switchOrganizationRequest: SwitchOrganizationRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<switchOrganizationResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<switchOrganizationResponseSuccess>(getSwitchOrganizationUrl(),
+  return apiQueryFetch<switchOrganizationResponseSuccess>(getSwitchOrganizationUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(switchOrganizationRequest)
   }
 );}
@@ -2270,25 +2168,11 @@ export const getSignInWithPasskeyUrl = () => {
 
 export const signInWithPasskey = async (passkeySignInRequest: PasskeySignInRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<signInWithPasskeyResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<signInWithPasskeyResponseSuccess>(getSignInWithPasskeyUrl(),
+  return apiQueryFetch<signInWithPasskeyResponseSuccess>(getSignInWithPasskeyUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(passkeySignInRequest)
   }
 );}
@@ -2409,7 +2293,6 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 export type ListPasskeysQueryResult = NonNullable<Awaited<ReturnType<typeof listPasskeys>>>
 export type ListPasskeysQueryError = ErrorType<void>
-
 
 
 export function createListPasskeys<TData = Awaited<ReturnType<typeof listPasskeys>>, TError = ErrorType<void>>(
@@ -2557,25 +2440,11 @@ export const getRegisterPasskeyUrl = () => {
 
 export const registerPasskey = async (registerPasskeyRequest: RegisterPasskeyRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<registerPasskeyResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<registerPasskeyResponseSuccess>(getRegisterPasskeyUrl(),
+  return apiQueryFetch<registerPasskeyResponseSuccess>(getRegisterPasskeyUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(registerPasskeyRequest)
   }
 );}
@@ -2793,7 +2662,6 @@ export type GetPublicOrganizationQueryResult = NonNullable<Awaited<ReturnType<ty
 export type GetPublicOrganizationQueryError = ErrorType<void>
 
 
-
 export function createGetPublicOrganization<TData = Awaited<ReturnType<typeof getPublicOrganization>>, TError = ErrorType<void>>(
  organizationSlug: () =>  string, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getPublicOrganization>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -2879,7 +2747,6 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 export type ListPublicJobsQueryResult = NonNullable<Awaited<ReturnType<typeof listPublicJobs>>>
 export type ListPublicJobsQueryError = ErrorType<void>
-
 
 
 export function createListPublicJobs<TData = Awaited<ReturnType<typeof listPublicJobs>>, TError = ErrorType<void>>(
@@ -2976,7 +2843,6 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 export type GetPublicJobQueryResult = NonNullable<Awaited<ReturnType<typeof getPublicJob>>>
 export type GetPublicJobQueryError = ErrorType<void | PublicJob>
-
 
 
 export function createGetPublicJob<TData = Awaited<ReturnType<typeof getPublicJob>>, TError = ErrorType<void | PublicJob>>(
@@ -3077,7 +2943,6 @@ export type GetPublicApplicationFormQueryResult = NonNullable<Awaited<ReturnType
 export type GetPublicApplicationFormQueryError = ErrorType<void | ProblemDetails>
 
 
-
 export function createGetPublicApplicationForm<TData = Awaited<ReturnType<typeof getPublicApplicationForm>>, TError = ErrorType<void | ProblemDetails>>(
  organizationSlug: () =>  string,
     jobSlug: () =>  string, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getPublicApplicationForm>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
@@ -3171,7 +3036,6 @@ export type GetPublicBrandImageQueryResult = NonNullable<Awaited<ReturnType<type
 export type GetPublicBrandImageQueryError = ErrorType<void>
 
 
-
 export function createGetPublicBrandImage<TData = Awaited<ReturnType<typeof getPublicBrandImage>>, TError = ErrorType<void>>(
  organizationSlug: () =>  string,
     imageId: () =>  string, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getPublicBrandImage>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
@@ -3239,25 +3103,11 @@ export const createPublicUpload = async (organizationSlug: string,
     questionId: string,
     uploadRequest: UploadRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<createPublicUploadResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<createPublicUploadResponseSuccess>(getCreatePublicUploadUrl(organizationSlug,jobId,questionId),
+  return apiQueryFetch<createPublicUploadResponseSuccess>(getCreatePublicUploadUrl(organizationSlug,jobId,questionId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(uploadRequest)
   }
 );}
@@ -3467,25 +3317,11 @@ export const submitPublicApplication = async (organizationSlug: string,
     jobId: string,
     publicApplicationRequest: PublicApplicationRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<submitPublicApplicationResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<submitPublicApplicationResponseSuccess>(getSubmitPublicApplicationUrl(organizationSlug,jobId),
+  return apiQueryFetch<submitPublicApplicationResponseSuccess>(getSubmitPublicApplicationUrl(organizationSlug,jobId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(publicApplicationRequest)
   }
 );}
@@ -3622,7 +3458,6 @@ export type GetPublicApplicationDraftQueryResult = NonNullable<Awaited<ReturnTyp
 export type GetPublicApplicationDraftQueryError = ErrorType<void | ProblemDetails>
 
 
-
 export function createGetPublicApplicationDraft<TData = Awaited<ReturnType<typeof getPublicApplicationDraft>>, TError = ErrorType<void | ProblemDetails>>(
  organizationSlug: () =>  string,
     token: () =>  string, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getPublicApplicationDraft>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
@@ -3688,25 +3523,11 @@ export const savePublicApplicationDraft = async (organizationSlug: string,
     token: string,
     publicApplicationDraftRequest: PublicApplicationDraftRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<savePublicApplicationDraftResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<savePublicApplicationDraftResponseSuccess>(getSavePublicApplicationDraftUrl(organizationSlug,token),
+  return apiQueryFetch<savePublicApplicationDraftResponseSuccess>(getSavePublicApplicationDraftUrl(organizationSlug,token),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(publicApplicationDraftRequest)
   }
 );}
@@ -3838,7 +3659,6 @@ export type GetPublicQuestionnaireQueryResult = NonNullable<Awaited<ReturnType<t
 export type GetPublicQuestionnaireQueryError = ErrorType<void>
 
 
-
 export function createGetPublicQuestionnaire<TData = Awaited<ReturnType<typeof getPublicQuestionnaire>>, TError = ErrorType<void>>(
  organizationSlug: () =>  string,
     token: () =>  string, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getPublicQuestionnaire>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
@@ -3914,25 +3734,11 @@ export const answerPublicQuestionnaire = async (organizationSlug: string,
     token: string,
     publicQuestionnaireAnswers: PublicQuestionnaireAnswers, options?: Parameters<typeof apiQueryFetch>[1]): Promise<answerPublicQuestionnaireResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<answerPublicQuestionnaireResponseSuccess>(getAnswerPublicQuestionnaireUrl(organizationSlug,token),
+  return apiQueryFetch<answerPublicQuestionnaireResponseSuccess>(getAnswerPublicQuestionnaireUrl(organizationSlug,token),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(publicQuestionnaireAnswers)
   }
 );}
@@ -4041,25 +3847,11 @@ export const savePublicQuestionnaireDraft = async (organizationSlug: string,
     token: string,
     publicQuestionnaireAnswers: PublicQuestionnaireAnswers, options?: Parameters<typeof apiQueryFetch>[1]): Promise<savePublicQuestionnaireDraftResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<savePublicQuestionnaireDraftResponseSuccess>(getSavePublicQuestionnaireDraftUrl(organizationSlug,token),
+  return apiQueryFetch<savePublicQuestionnaireDraftResponseSuccess>(getSavePublicQuestionnaireDraftUrl(organizationSlug,token),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(publicQuestionnaireAnswers)
   }
 );}
@@ -4202,7 +3994,6 @@ export type GetPublicInterviewQueryResult = NonNullable<Awaited<ReturnType<typeo
 export type GetPublicInterviewQueryError = ErrorType<void>
 
 
-
 export function createGetPublicInterview<TData = Awaited<ReturnType<typeof getPublicInterview>>, TError = ErrorType<void>>(
  organizationSlug: () =>  string,
     token: () =>  string,
@@ -4275,25 +4066,11 @@ export const bookPublicInterview = async (organizationSlug: string,
     token: string,
     publicInterviewChoice: PublicInterviewChoice, options?: Parameters<typeof apiQueryFetch>[1]): Promise<bookPublicInterviewResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<bookPublicInterviewResponseSuccess>(getBookPublicInterviewUrl(organizationSlug,token),
+  return apiQueryFetch<bookPublicInterviewResponseSuccess>(getBookPublicInterviewUrl(organizationSlug,token),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(publicInterviewChoice)
   }
 );}
@@ -4397,25 +4174,11 @@ export const reschedulePublicInterview = async (organizationSlug: string,
     token: string,
     publicInterviewChoice: PublicInterviewChoice, options?: Parameters<typeof apiQueryFetch>[1]): Promise<reschedulePublicInterviewResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<reschedulePublicInterviewResponseSuccess>(getReschedulePublicInterviewUrl(organizationSlug,token),
+  return apiQueryFetch<reschedulePublicInterviewResponseSuccess>(getReschedulePublicInterviewUrl(organizationSlug,token),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(publicInterviewChoice)
   }
 );}
@@ -4616,25 +4379,11 @@ export const suggestPublicInterviewTimes = async (organizationSlug: string,
     token: string,
     publicInterviewSuggestion: PublicInterviewSuggestion, options?: Parameters<typeof apiQueryFetch>[1]): Promise<suggestPublicInterviewTimesResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<suggestPublicInterviewTimesResponseSuccess>(getSuggestPublicInterviewTimesUrl(organizationSlug,token),
+  return apiQueryFetch<suggestPublicInterviewTimesResponseSuccess>(getSuggestPublicInterviewTimesUrl(organizationSlug,token),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(publicInterviewSuggestion)
   }
 );}
@@ -4738,25 +4487,11 @@ export const askPublicInterviewAnotherTime = async (organizationSlug: string,
     token: string,
     publicInterviewAnotherTime: PublicInterviewAnotherTime, options?: Parameters<typeof apiQueryFetch>[1]): Promise<askPublicInterviewAnotherTimeResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<askPublicInterviewAnotherTimeResponseSuccess>(getAskPublicInterviewAnotherTimeUrl(organizationSlug,token),
+  return apiQueryFetch<askPublicInterviewAnotherTimeResponseSuccess>(getAskPublicInterviewAnotherTimeUrl(organizationSlug,token),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(publicInterviewAnotherTime)
   }
 );}
@@ -4886,7 +4621,6 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 export type GetPublicTalentPoolStatusQueryResult = NonNullable<Awaited<ReturnType<typeof getPublicTalentPoolStatus>>>
 export type GetPublicTalentPoolStatusQueryError = ErrorType<void>
-
 
 
 export function createGetPublicTalentPoolStatus<TData = Awaited<ReturnType<typeof getPublicTalentPoolStatus>>, TError = ErrorType<void>>(
@@ -5075,7 +4809,6 @@ export type GetPublicDataRequestFormQueryResult = NonNullable<Awaited<ReturnType
 export type GetPublicDataRequestFormQueryError = ErrorType<void>
 
 
-
 export function createGetPublicDataRequestForm<TData = Awaited<ReturnType<typeof getPublicDataRequestForm>>, TError = ErrorType<void>>(
  organizationSlug: () =>  string, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getPublicDataRequestForm>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -5137,25 +4870,11 @@ export const getRequestPublicDataRequestLinkUrl = (organizationSlug: string,) =>
 export const requestPublicDataRequestLink = async (organizationSlug: string,
     publicDataRequestLinkRequest: PublicDataRequestLinkRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<requestPublicDataRequestLinkResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<requestPublicDataRequestLinkResponseSuccess>(getRequestPublicDataRequestLinkUrl(organizationSlug),
+  return apiQueryFetch<requestPublicDataRequestLinkResponseSuccess>(getRequestPublicDataRequestLinkUrl(organizationSlug),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(publicDataRequestLinkRequest)
   }
 );}
@@ -5287,7 +5006,6 @@ export type GetPublicDataRequestChoicesQueryResult = NonNullable<Awaited<ReturnT
 export type GetPublicDataRequestChoicesQueryError = ErrorType<void>
 
 
-
 export function createGetPublicDataRequestChoices<TData = Awaited<ReturnType<typeof getPublicDataRequestChoices>>, TError = ErrorType<void>>(
  organizationSlug: () =>  string,
     token: () =>  string, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getPublicDataRequestChoices>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
@@ -5348,25 +5066,11 @@ export const makePublicDataRequest = async (organizationSlug: string,
     token: string,
     publicDataRequestChoice: PublicDataRequestChoice, options?: Parameters<typeof apiQueryFetch>[1]): Promise<makePublicDataRequestResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<makePublicDataRequestResponseSuccess>(getMakePublicDataRequestUrl(organizationSlug,token),
+  return apiQueryFetch<makePublicDataRequestResponseSuccess>(getMakePublicDataRequestUrl(organizationSlug,token),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(publicDataRequestChoice)
   }
 );}
@@ -5498,7 +5202,6 @@ export type GetPublicDataDownloadQueryResult = NonNullable<Awaited<ReturnType<ty
 export type GetPublicDataDownloadQueryError = ErrorType<void>
 
 
-
 export function createGetPublicDataDownload<TData = Awaited<ReturnType<typeof getPublicDataDownload>>, TError = ErrorType<void>>(
  organizationSlug: () =>  string,
     token: () =>  string, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getPublicDataDownload>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
@@ -5593,7 +5296,6 @@ export type GetPublicPortalFormQueryResult = NonNullable<Awaited<ReturnType<type
 export type GetPublicPortalFormQueryError = ErrorType<void>
 
 
-
 export function createGetPublicPortalForm<TData = Awaited<ReturnType<typeof getPublicPortalForm>>, TError = ErrorType<void>>(
  organizationSlug: () =>  string, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getPublicPortalForm>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -5655,25 +5357,11 @@ export const getRequestPublicPortalLinkUrl = (organizationSlug: string,) => {
 export const requestPublicPortalLink = async (organizationSlug: string,
     publicPortalLinkRequest: PublicPortalLinkRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<requestPublicPortalLinkResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<requestPublicPortalLinkResponseSuccess>(getRequestPublicPortalLinkUrl(organizationSlug),
+  return apiQueryFetch<requestPublicPortalLinkResponseSuccess>(getRequestPublicPortalLinkUrl(organizationSlug),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(publicPortalLinkRequest)
   }
 );}
@@ -5805,7 +5493,6 @@ export type GetPublicPortalQueryResult = NonNullable<Awaited<ReturnType<typeof g
 export type GetPublicPortalQueryError = ErrorType<void>
 
 
-
 export function createGetPublicPortal<TData = Awaited<ReturnType<typeof getPublicPortal>>, TError = ErrorType<void>>(
  organizationSlug: () =>  string,
     token: () =>  string, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getPublicPortal>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
@@ -5908,7 +5595,6 @@ export type GetPublicPortalMessagesQueryResult = NonNullable<Awaited<ReturnType<
 export type GetPublicPortalMessagesQueryError = ErrorType<void>
 
 
-
 export function createGetPublicPortalMessages<TData = Awaited<ReturnType<typeof getPublicPortalMessages>>, TError = ErrorType<void>>(
  organizationSlug: () =>  string,
     token: () =>  string,
@@ -5978,25 +5664,11 @@ export const sendPublicPortalReply = async (organizationSlug: string,
     applicationId: string,
     publicPortalReplyRequest: PublicPortalReplyRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<sendPublicPortalReplyResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<sendPublicPortalReplyResponseSuccess>(getSendPublicPortalReplyUrl(organizationSlug,token,applicationId),
+  return apiQueryFetch<sendPublicPortalReplyResponseSuccess>(getSendPublicPortalReplyUrl(organizationSlug,token,applicationId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(publicPortalReplyRequest)
   }
 );}
@@ -6226,10 +5898,7 @@ export type ListJobsQueryResult = NonNullable<Awaited<ReturnType<typeof listJobs
 export type ListJobsQueryError = ErrorType<void>
 
 
-/**
- * @summary List jobs
- */
-
+/** @summary List jobs */
 export function createListJobs<TData = Awaited<ReturnType<typeof listJobs>>, TError = ErrorType<void>>(
   options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof listJobs>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -6298,25 +5967,11 @@ export const getCreateJobUrl = () => {
  */
 export const createJob = async (createJobRequest: CreateJobRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<createJobResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<createJobResponseSuccess>(getCreateJobUrl(),
+  return apiQueryFetch<createJobResponseSuccess>(getCreateJobUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createJobRequest)
   }
 );}
@@ -6359,9 +6014,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CreateJobMutationError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>
     export type CreateJobMutationVariables = {data: CreateJobRequest}
 
-    /**
- * @summary Create a job
- */
+    /** @summary Create a job */
 export const createCreateJob = <TError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>,
     TContext = unknown>(options?: () => { mutation?:CreateMutationOptions<Awaited<ReturnType<typeof createJob>>, TError,CreateJobMutationVariables, TContext>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient): CreateMutationResult<
@@ -6455,10 +6108,7 @@ export type GetJobQueryResult = NonNullable<Awaited<ReturnType<typeof getJob>>>
 export type GetJobQueryError = ErrorType<void>
 
 
-/**
- * @summary Get a job
- */
-
+/** @summary Get a job */
 export function createGetJob<TData = Awaited<ReturnType<typeof getJob>>, TError = ErrorType<void>>(
  jobId: () =>  string, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getJob>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -6533,25 +6183,11 @@ export const getUpdateJobUrl = (jobId: string,) => {
 export const updateJob = async (jobId: string,
     updateJobRequest: UpdateJobRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<updateJobResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<updateJobResponseSuccess>(getUpdateJobUrl(jobId),
+  return apiQueryFetch<updateJobResponseSuccess>(getUpdateJobUrl(jobId),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateJobRequest)
   }
 );}
@@ -6594,9 +6230,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UpdateJobMutationError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>
     export type UpdateJobMutationVariables = {jobId: string;data: UpdateJobRequest}
 
-    /**
- * @summary Edit a job
- */
+    /** @summary Edit a job */
 export const createUpdateJob = <TError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>,
     TContext = unknown>(options?: () => { mutation?:CreateMutationOptions<Awaited<ReturnType<typeof updateJob>>, TError,UpdateJobMutationVariables, TContext>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient): CreateMutationResult<
@@ -6690,10 +6324,7 @@ export type GetJobPublishCheckQueryResult = NonNullable<Awaited<ReturnType<typeo
 export type GetJobPublishCheckQueryError = ErrorType<void>
 
 
-/**
- * @summary Check a job before publishing it
- */
-
+/** @summary Check a job before publishing it */
 export function createGetJobPublishCheck<TData = Awaited<ReturnType<typeof getJobPublishCheck>>, TError = ErrorType<void>>(
  jobId: () =>  string, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getJobPublishCheck>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -6810,10 +6441,7 @@ export type GetJobHistoryQueryResult = NonNullable<Awaited<ReturnType<typeof get
 export type GetJobHistoryQueryError = ErrorType<HttpValidationProblemDetails | void>
 
 
-/**
- * @summary List a job's changes
- */
-
+/** @summary List a job's changes */
 export function createGetJobHistory<TData = Awaited<ReturnType<typeof getJobHistory>>, TError = ErrorType<HttpValidationProblemDetails | void>>(
  jobId: () =>  string,
     params?: () =>  GetJobHistoryParams, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getJobHistory>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
@@ -6890,25 +6518,11 @@ export const getSetJobAiUseUrl = (jobId: string,) => {
 export const setJobAiUse = async (jobId: string,
     setJobAiUseRequest: SetJobAiUseRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<setJobAiUseResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<setJobAiUseResponseSuccess>(getSetJobAiUseUrl(jobId),
+  return apiQueryFetch<setJobAiUseResponseSuccess>(getSetJobAiUseUrl(jobId),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(setJobAiUseRequest)
   }
 );}
@@ -6951,9 +6565,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type SetJobAiUseMutationError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>
     export type SetJobAiUseMutationVariables = {jobId: string;data: SetJobAiUseRequest}
 
-    /**
- * @summary Set a job's AI use policy
- */
+    /** @summary Set a job's AI use policy */
 export const createSetJobAiUse = <TError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>,
     TContext = unknown>(options?: () => { mutation?:CreateMutationOptions<Awaited<ReturnType<typeof setJobAiUse>>, TError,SetJobAiUseMutationVariables, TContext>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient): CreateMutationResult<
@@ -7026,25 +6638,11 @@ export const getPublishJobUrl = (jobId: string,) => {
 export const publishJob = async (jobId: string,
     nullPublishJobRequest?: null | PublishJobRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<publishJobResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<publishJobResponseSuccess>(getPublishJobUrl(jobId),
+  return apiQueryFetch<publishJobResponseSuccess>(getPublishJobUrl(jobId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(nullPublishJobRequest)
   }
 );}
@@ -7087,9 +6685,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type PublishJobMutationError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>
     export type PublishJobMutationVariables = {jobId: string;data?: null | PublishJobRequest}
 
-    /**
- * @summary Publish a job
- */
+    /** @summary Publish a job */
 export const createPublishJob = <TError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>,
     TContext = unknown>(options?: () => { mutation?:CreateMutationOptions<Awaited<ReturnType<typeof publishJob>>, TError,PublishJobMutationVariables, TContext>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient): CreateMutationResult<
@@ -7198,9 +6794,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CloseJobMutationError = ErrorType<void | ProblemDetails>
     export type CloseJobMutationVariables = {jobId: string}
 
-    /**
- * @summary Close a job
- */
+    /** @summary Close a job */
 export const createCloseJob = <TError = ErrorType<void | ProblemDetails>,
     TContext = unknown>(options?: () => { mutation?:CreateMutationOptions<Awaited<ReturnType<typeof closeJob>>, TError,CloseJobMutationVariables, TContext>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient): CreateMutationResult<
@@ -7294,10 +6888,7 @@ export type ListJobVersionsQueryResult = NonNullable<Awaited<ReturnType<typeof l
 export type ListJobVersionsQueryError = ErrorType<void>
 
 
-/**
- * @summary List a job's published versions
- */
-
+/** @summary List a job's published versions */
 export function createListJobVersions<TData = Awaited<ReturnType<typeof listJobVersions>>, TError = ErrorType<void>>(
  jobId: () =>  string, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof listJobVersions>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -7402,10 +6993,7 @@ export type GetJobVersionQueryResult = NonNullable<Awaited<ReturnType<typeof get
 export type GetJobVersionQueryError = ErrorType<void>
 
 
-/**
- * @summary Get a published version of a job
- */
-
+/** @summary Get a published version of a job */
 export function createGetJobVersion<TData = Awaited<ReturnType<typeof getJobVersion>>, TError = ErrorType<void>>(
  jobId: () =>  string,
     version: () =>  number, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getJobVersion>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
@@ -7508,10 +7096,7 @@ export type GetJobTemplateDiffQueryResult = NonNullable<Awaited<ReturnType<typeo
 export type GetJobTemplateDiffQueryError = ErrorType<void>
 
 
-/**
- * @summary Compare a job's hiring process with its template
- */
-
+/** @summary Compare a job's hiring process with its template */
 export function createGetJobTemplateDiff<TData = Awaited<ReturnType<typeof getJobTemplateDiff>>, TError = ErrorType<void>>(
  jobId: () =>  string, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getJobTemplateDiff>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -7586,25 +7171,11 @@ export const getUpdateJobWorkflowUrl = (jobId: string,) => {
 export const updateJobWorkflow = async (jobId: string,
     updateJobWorkflowRequest: UpdateJobWorkflowRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<updateJobWorkflowResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<updateJobWorkflowResponseSuccess>(getUpdateJobWorkflowUrl(jobId),
+  return apiQueryFetch<updateJobWorkflowResponseSuccess>(getUpdateJobWorkflowUrl(jobId),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateJobWorkflowRequest)
   }
 );}
@@ -7647,9 +7218,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UpdateJobWorkflowMutationError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>
     export type UpdateJobWorkflowMutationVariables = {jobId: string;data: UpdateJobWorkflowRequest}
 
-    /**
- * @summary Edit a job's hiring process
- */
+    /** @summary Edit a job's hiring process */
 export const createUpdateJobWorkflow = <TError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>,
     TContext = unknown>(options?: () => { mutation?:CreateMutationOptions<Awaited<ReturnType<typeof updateJobWorkflow>>, TError,UpdateJobWorkflowMutationVariables, TContext>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient): CreateMutationResult<
@@ -7717,25 +7286,11 @@ export const getApplyJobTemplateUpdateUrl = (jobId: string,) => {
 export const applyJobTemplateUpdate = async (jobId: string,
     applyTemplateUpdateRequest: ApplyTemplateUpdateRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<applyJobTemplateUpdateResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<applyJobTemplateUpdateResponseSuccess>(getApplyJobTemplateUpdateUrl(jobId),
+  return apiQueryFetch<applyJobTemplateUpdateResponseSuccess>(getApplyJobTemplateUpdateUrl(jobId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(applyTemplateUpdateRequest)
   }
 );}
@@ -7778,9 +7333,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ApplyJobTemplateUpdateMutationError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>
     export type ApplyJobTemplateUpdateMutationVariables = {jobId: string;data: ApplyTemplateUpdateRequest}
 
-    /**
- * @summary Update a job from its template
- */
+    /** @summary Update a job from its template */
 export const createApplyJobTemplateUpdate = <TError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>,
     TContext = unknown>(options?: () => { mutation?:CreateMutationOptions<Awaited<ReturnType<typeof applyJobTemplateUpdate>>, TError,ApplyJobTemplateUpdateMutationVariables, TContext>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient): CreateMutationResult<
@@ -7890,10 +7443,7 @@ export type GetJobTemplateSwitchQueryResult = NonNullable<Awaited<ReturnType<typ
 export type GetJobTemplateSwitchQueryError = ErrorType<HttpValidationProblemDetails | void>
 
 
-/**
- * @summary Preview switching a job to another template
- */
-
+/** @summary Preview switching a job to another template */
 export function createGetJobTemplateSwitch<TData = Awaited<ReturnType<typeof getJobTemplateSwitch>>, TError = ErrorType<HttpValidationProblemDetails | void>>(
  jobId: () =>  string,
     params: () =>  GetJobTemplateSwitchParams, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getJobTemplateSwitch>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
@@ -7970,25 +7520,11 @@ export const getSwitchJobTemplateUrl = (jobId: string,) => {
 export const switchJobTemplate = async (jobId: string,
     switchJobTemplateRequest: SwitchJobTemplateRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<switchJobTemplateResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<switchJobTemplateResponseSuccess>(getSwitchJobTemplateUrl(jobId),
+  return apiQueryFetch<switchJobTemplateResponseSuccess>(getSwitchJobTemplateUrl(jobId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(switchJobTemplateRequest)
   }
 );}
@@ -8031,9 +7567,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type SwitchJobTemplateMutationError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>
     export type SwitchJobTemplateMutationVariables = {jobId: string;data: SwitchJobTemplateRequest}
 
-    /**
- * @summary Switch a job to another template
- */
+    /** @summary Switch a job to another template */
 export const createSwitchJobTemplate = <TError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>,
     TContext = unknown>(options?: () => { mutation?:CreateMutationOptions<Awaited<ReturnType<typeof switchJobTemplate>>, TError,SwitchJobTemplateMutationVariables, TContext>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient): CreateMutationResult<
@@ -8122,10 +7656,7 @@ export type ListHiringTemplatesQueryResult = NonNullable<Awaited<ReturnType<type
 export type ListHiringTemplatesQueryError = ErrorType<void>
 
 
-/**
- * @summary List hiring templates
- */
-
+/** @summary List hiring templates */
 export function createListHiringTemplates<TData = Awaited<ReturnType<typeof listHiringTemplates>>, TError = ErrorType<void>>(
   options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof listHiringTemplates>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -8189,25 +7720,11 @@ export const getCreateHiringTemplateUrl = () => {
  */
 export const createHiringTemplate = async (createHiringTemplateRequest: CreateHiringTemplateRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<createHiringTemplateResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<createHiringTemplateResponseSuccess>(getCreateHiringTemplateUrl(),
+  return apiQueryFetch<createHiringTemplateResponseSuccess>(getCreateHiringTemplateUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createHiringTemplateRequest)
   }
 );}
@@ -8250,9 +7767,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CreateHiringTemplateMutationError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>
     export type CreateHiringTemplateMutationVariables = {data: CreateHiringTemplateRequest}
 
-    /**
- * @summary Create a hiring template
- */
+    /** @summary Create a hiring template */
 export const createCreateHiringTemplate = <TError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>,
     TContext = unknown>(options?: () => { mutation?:CreateMutationOptions<Awaited<ReturnType<typeof createHiringTemplate>>, TError,CreateHiringTemplateMutationVariables, TContext>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient): CreateMutationResult<
@@ -8346,10 +7861,7 @@ export type GetHiringTemplateQueryResult = NonNullable<Awaited<ReturnType<typeof
 export type GetHiringTemplateQueryError = ErrorType<void>
 
 
-/**
- * @summary Get a hiring template
- */
-
+/** @summary Get a hiring template */
 export function createGetHiringTemplate<TData = Awaited<ReturnType<typeof getHiringTemplate>>, TError = ErrorType<void>>(
  templateId: () =>  string, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getHiringTemplate>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -8424,25 +7936,11 @@ export const getUpdateHiringTemplateUrl = (templateId: string,) => {
 export const updateHiringTemplate = async (templateId: string,
     updateHiringTemplateRequest: UpdateHiringTemplateRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<updateHiringTemplateResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<updateHiringTemplateResponseSuccess>(getUpdateHiringTemplateUrl(templateId),
+  return apiQueryFetch<updateHiringTemplateResponseSuccess>(getUpdateHiringTemplateUrl(templateId),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateHiringTemplateRequest)
   }
 );}
@@ -8485,9 +7983,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UpdateHiringTemplateMutationError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>
     export type UpdateHiringTemplateMutationVariables = {templateId: string;data: UpdateHiringTemplateRequest}
 
-    /**
- * @summary Rename or describe a hiring template
- */
+    /** @summary Rename or describe a hiring template */
 export const createUpdateHiringTemplate = <TError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>,
     TContext = unknown>(options?: () => { mutation?:CreateMutationOptions<Awaited<ReturnType<typeof updateHiringTemplate>>, TError,UpdateHiringTemplateMutationVariables, TContext>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient): CreateMutationResult<
@@ -8597,10 +8093,7 @@ export type GetHiringTemplateHistoryQueryResult = NonNullable<Awaited<ReturnType
 export type GetHiringTemplateHistoryQueryError = ErrorType<HttpValidationProblemDetails | void>
 
 
-/**
- * @summary List a hiring template's changes
- */
-
+/** @summary List a hiring template's changes */
 export function createGetHiringTemplateHistory<TData = Awaited<ReturnType<typeof getHiringTemplateHistory>>, TError = ErrorType<HttpValidationProblemDetails | void>>(
  templateId: () =>  string,
     params?: () =>  GetHiringTemplateHistoryParams, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getHiringTemplateHistory>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
@@ -8677,25 +8170,11 @@ export const getCreateHiringTemplateVersionUrl = (templateId: string,) => {
 export const createHiringTemplateVersion = async (templateId: string,
     createHiringTemplateVersionRequest: CreateHiringTemplateVersionRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<createHiringTemplateVersionResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<createHiringTemplateVersionResponseSuccess>(getCreateHiringTemplateVersionUrl(templateId),
+  return apiQueryFetch<createHiringTemplateVersionResponseSuccess>(getCreateHiringTemplateVersionUrl(templateId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createHiringTemplateVersionRequest)
   }
 );}
@@ -8738,9 +8217,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CreateHiringTemplateVersionMutationError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>
     export type CreateHiringTemplateVersionMutationVariables = {templateId: string;data: CreateHiringTemplateVersionRequest}
 
-    /**
- * @summary Start a draft of a hiring template
- */
+    /** @summary Start a draft of a hiring template */
 export const createCreateHiringTemplateVersion = <TError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>,
     TContext = unknown>(options?: () => { mutation?:CreateMutationOptions<Awaited<ReturnType<typeof createHiringTemplateVersion>>, TError,CreateHiringTemplateVersionMutationVariables, TContext>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient): CreateMutationResult<
@@ -8838,10 +8315,7 @@ export type GetHiringTemplateVersionQueryResult = NonNullable<Awaited<ReturnType
 export type GetHiringTemplateVersionQueryError = ErrorType<void>
 
 
-/**
- * @summary Get a version of a hiring template
- */
-
+/** @summary Get a version of a hiring template */
 export function createGetHiringTemplateVersion<TData = Awaited<ReturnType<typeof getHiringTemplateVersion>>, TError = ErrorType<void>>(
  templateId: () =>  string,
     version: () =>  number, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getHiringTemplateVersion>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
@@ -8920,25 +8394,11 @@ export const updateHiringTemplateVersion = async (templateId: string,
     version: number,
     updateHiringTemplateVersionRequest: UpdateHiringTemplateVersionRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<updateHiringTemplateVersionResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<updateHiringTemplateVersionResponseSuccess>(getUpdateHiringTemplateVersionUrl(templateId,version),
+  return apiQueryFetch<updateHiringTemplateVersionResponseSuccess>(getUpdateHiringTemplateVersionUrl(templateId,version),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateHiringTemplateVersionRequest)
   }
 );}
@@ -8981,9 +8441,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UpdateHiringTemplateVersionMutationError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>
     export type UpdateHiringTemplateVersionMutationVariables = {templateId: string;version: number;data: UpdateHiringTemplateVersionRequest}
 
-    /**
- * @summary Edit a hiring template's draft
- */
+    /** @summary Edit a hiring template's draft */
 export const createUpdateHiringTemplateVersion = <TError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>,
     TContext = unknown>(options?: () => { mutation?:CreateMutationOptions<Awaited<ReturnType<typeof updateHiringTemplateVersion>>, TError,UpdateHiringTemplateVersionMutationVariables, TContext>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient): CreateMutationResult<
@@ -9099,9 +8557,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type PublishHiringTemplateVersionMutationError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>
     export type PublishHiringTemplateVersionMutationVariables = {templateId: string;version: number}
 
-    /**
- * @summary Publish a hiring template's draft
- */
+    /** @summary Publish a hiring template's draft */
 export const createPublishHiringTemplateVersion = <TError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>,
     TContext = unknown>(options?: () => { mutation?:CreateMutationOptions<Awaited<ReturnType<typeof publishHiringTemplateVersion>>, TError,PublishHiringTemplateVersionMutationVariables, TContext>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient): CreateMutationResult<
@@ -9210,9 +8666,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ArchiveHiringTemplateMutationError = ErrorType<void | ProblemDetails>
     export type ArchiveHiringTemplateMutationVariables = {templateId: string}
 
-    /**
- * @summary Archive a hiring template
- */
+    /** @summary Archive a hiring template */
 export const createArchiveHiringTemplate = <TError = ErrorType<void | ProblemDetails>,
     TContext = unknown>(options?: () => { mutation?:CreateMutationOptions<Awaited<ReturnType<typeof archiveHiringTemplate>>, TError,ArchiveHiringTemplateMutationVariables, TContext>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient): CreateMutationResult<
@@ -9321,9 +8775,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UnarchiveHiringTemplateMutationError = ErrorType<void | ProblemDetails>
     export type UnarchiveHiringTemplateMutationVariables = {templateId: string}
 
-    /**
- * @summary Restore an archived hiring template
- */
+    /** @summary Restore an archived hiring template */
 export const createUnarchiveHiringTemplate = <TError = ErrorType<void | ProblemDetails>,
     TContext = unknown>(options?: () => { mutation?:CreateMutationOptions<Awaited<ReturnType<typeof unarchiveHiringTemplate>>, TError,UnarchiveHiringTemplateMutationVariables, TContext>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient): CreateMutationResult<
@@ -9417,10 +8869,7 @@ export type ListJobApplicationsQueryResult = NonNullable<Awaited<ReturnType<type
 export type ListJobApplicationsQueryError = ErrorType<void>
 
 
-/**
- * @summary List a job's applications
- */
-
+/** @summary List a job's applications */
 export function createListJobApplications<TData = Awaited<ReturnType<typeof listJobApplications>>, TError = ErrorType<void>>(
  jobId: () =>  string, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof listJobApplications>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -9495,25 +8944,11 @@ export const getCreateApplicationUrl = (jobId: string,) => {
 export const createApplication = async (jobId: string,
     createApplicationRequest: CreateApplicationRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<createApplicationResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<createApplicationResponseSuccess>(getCreateApplicationUrl(jobId),
+  return apiQueryFetch<createApplicationResponseSuccess>(getCreateApplicationUrl(jobId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createApplicationRequest)
   }
 );}
@@ -9556,9 +8991,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CreateApplicationMutationError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>
     export type CreateApplicationMutationVariables = {jobId: string;data: CreateApplicationRequest}
 
-    /**
- * @summary Add an application to a job
- */
+    /** @summary Add an application to a job */
 export const createCreateApplication = <TError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>,
     TContext = unknown>(options?: () => { mutation?:CreateMutationOptions<Awaited<ReturnType<typeof createApplication>>, TError,CreateApplicationMutationVariables, TContext>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient): CreateMutationResult<
@@ -9626,25 +9059,11 @@ export const getCreateResumeUploadUrl = (jobId: string,) => {
 export const createResumeUpload = async (jobId: string,
     uploadRequest: UploadRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<createResumeUploadResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<createResumeUploadResponseSuccess>(getCreateResumeUploadUrl(jobId),
+  return apiQueryFetch<createResumeUploadResponseSuccess>(getCreateResumeUploadUrl(jobId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(uploadRequest)
   }
 );}
@@ -9687,9 +9106,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CreateResumeUploadMutationError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>
     export type CreateResumeUploadMutationVariables = {jobId: string;data: UploadRequest}
 
-    /**
- * @summary Upload a resume for a new application
- */
+    /** @summary Upload a resume for a new application */
 export const createCreateResumeUpload = <TError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>,
     TContext = unknown>(options?: () => { mutation?:CreateMutationOptions<Awaited<ReturnType<typeof createResumeUpload>>, TError,CreateResumeUploadMutationVariables, TContext>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient): CreateMutationResult<
@@ -9778,10 +9195,7 @@ export type ListApplicationsQueryResult = NonNullable<Awaited<ReturnType<typeof 
 export type ListApplicationsQueryError = ErrorType<void>
 
 
-/**
- * @summary List applications
- */
-
+/** @summary List applications */
 export function createListApplications<TData = Awaited<ReturnType<typeof listApplications>>, TError = ErrorType<void>>(
   options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof listApplications>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -9882,10 +9296,7 @@ export type GetApplicationQueryResult = NonNullable<Awaited<ReturnType<typeof ge
 export type GetApplicationQueryError = ErrorType<void>
 
 
-/**
- * @summary Get an application
- */
-
+/** @summary Get an application */
 export function createGetApplication<TData = Awaited<ReturnType<typeof getApplication>>, TError = ErrorType<void>>(
  applicationId: () =>  string, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getApplication>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -9960,25 +9371,11 @@ export const getMoveApplicationUrl = (applicationId: string,) => {
 export const moveApplication = async (applicationId: string,
     moveApplicationRequest: MoveApplicationRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<moveApplicationResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<moveApplicationResponseSuccess>(getMoveApplicationUrl(applicationId),
+  return apiQueryFetch<moveApplicationResponseSuccess>(getMoveApplicationUrl(applicationId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(moveApplicationRequest)
   }
 );}
@@ -10021,9 +9418,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type MoveApplicationMutationError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>
     export type MoveApplicationMutationVariables = {applicationId: string;data: MoveApplicationRequest}
 
-    /**
- * @summary Move an application to a stage
- */
+    /** @summary Move an application to a stage */
 export const createMoveApplication = <TError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>,
     TContext = unknown>(options?: () => { mutation?:CreateMutationOptions<Awaited<ReturnType<typeof moveApplication>>, TError,MoveApplicationMutationVariables, TContext>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient): CreateMutationResult<
@@ -10117,10 +9512,7 @@ export type GetApplicationTimelineQueryResult = NonNullable<Awaited<ReturnType<t
 export type GetApplicationTimelineQueryError = ErrorType<void>
 
 
-/**
- * @summary List an application's activity
- */
-
+/** @summary List an application's activity */
 export function createGetApplicationTimeline<TData = Awaited<ReturnType<typeof getApplicationTimeline>>, TError = ErrorType<void>>(
  applicationId: () =>  string, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getApplicationTimeline>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -10190,25 +9582,11 @@ export const getAddApplicationNoteUrl = (applicationId: string,) => {
 export const addApplicationNote = async (applicationId: string,
     addApplicationNoteRequest: AddApplicationNoteRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<addApplicationNoteResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<addApplicationNoteResponseSuccess>(getAddApplicationNoteUrl(applicationId),
+  return apiQueryFetch<addApplicationNoteResponseSuccess>(getAddApplicationNoteUrl(applicationId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(addApplicationNoteRequest)
   }
 );}
@@ -10251,9 +9629,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type AddApplicationNoteMutationError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>
     export type AddApplicationNoteMutationVariables = {applicationId: string;data: AddApplicationNoteRequest}
 
-    /**
- * @summary Add a note to an application
- */
+    /** @summary Add a note to an application */
 export const createAddApplicationNote = <TError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>,
     TContext = unknown>(options?: () => { mutation?:CreateMutationOptions<Awaited<ReturnType<typeof addApplicationNote>>, TError,AddApplicationNoteMutationVariables, TContext>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient): CreateMutationResult<
@@ -10323,25 +9699,11 @@ export const editApplicationNote = async (applicationId: string,
     noteId: string,
     editApplicationNoteRequest: EditApplicationNoteRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<editApplicationNoteResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<editApplicationNoteResponseSuccess>(getEditApplicationNoteUrl(applicationId,noteId),
+  return apiQueryFetch<editApplicationNoteResponseSuccess>(getEditApplicationNoteUrl(applicationId,noteId),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(editApplicationNoteRequest)
   }
 );}
@@ -10384,9 +9746,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type EditApplicationNoteMutationError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>
     export type EditApplicationNoteMutationVariables = {applicationId: string;noteId: string;data: EditApplicationNoteRequest}
 
-    /**
- * @summary Edit a note
- */
+    /** @summary Edit a note */
 export const createEditApplicationNote = <TError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>,
     TContext = unknown>(options?: () => { mutation?:CreateMutationOptions<Awaited<ReturnType<typeof editApplicationNote>>, TError,EditApplicationNoteMutationVariables, TContext>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient): CreateMutationResult<
@@ -10497,9 +9857,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type DeleteApplicationNoteMutationError = ErrorType<void | ProblemDetails>
     export type DeleteApplicationNoteMutationVariables = {applicationId: string;noteId: string}
 
-    /**
- * @summary Delete a note
- */
+    /** @summary Delete a note */
 export const createDeleteApplicationNote = <TError = ErrorType<void | ProblemDetails>,
     TContext = unknown>(options?: () => { mutation?:CreateMutationOptions<Awaited<ReturnType<typeof deleteApplicationNote>>, TError,DeleteApplicationNoteMutationVariables, TContext>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient): CreateMutationResult<
@@ -10567,25 +9925,11 @@ export const getAddApplicationTagUrl = (applicationId: string,) => {
 export const addApplicationTag = async (applicationId: string,
     addApplicationTagRequest: AddApplicationTagRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<addApplicationTagResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<addApplicationTagResponseSuccess>(getAddApplicationTagUrl(applicationId),
+  return apiQueryFetch<addApplicationTagResponseSuccess>(getAddApplicationTagUrl(applicationId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(addApplicationTagRequest)
   }
 );}
@@ -10628,9 +9972,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type AddApplicationTagMutationError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>
     export type AddApplicationTagMutationVariables = {applicationId: string;data: AddApplicationTagRequest}
 
-    /**
- * @summary Tag an application
- */
+    /** @summary Tag an application */
 export const createAddApplicationTag = <TError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>,
     TContext = unknown>(options?: () => { mutation?:CreateMutationOptions<Awaited<ReturnType<typeof addApplicationTag>>, TError,AddApplicationTagMutationVariables, TContext>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient): CreateMutationResult<
@@ -10753,9 +10095,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type RemoveApplicationTagMutationError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>
     export type RemoveApplicationTagMutationVariables = {applicationId: string;params?: RemoveApplicationTagParams}
 
-    /**
- * @summary Remove a tag from an application
- */
+    /** @summary Remove a tag from an application */
 export const createRemoveApplicationTag = <TError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>,
     TContext = unknown>(options?: () => { mutation?:CreateMutationOptions<Awaited<ReturnType<typeof removeApplicationTag>>, TError,RemoveApplicationTagMutationVariables, TContext>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient): CreateMutationResult<
@@ -10818,25 +10158,11 @@ export const getCreateApplicationTaskUrl = (applicationId: string,) => {
 export const createApplicationTask = async (applicationId: string,
     createApplicationTaskRequest: CreateApplicationTaskRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<createApplicationTaskResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<createApplicationTaskResponseSuccess>(getCreateApplicationTaskUrl(applicationId),
+  return apiQueryFetch<createApplicationTaskResponseSuccess>(getCreateApplicationTaskUrl(applicationId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createApplicationTaskRequest)
   }
 );}
@@ -10879,9 +10205,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CreateApplicationTaskMutationError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>
     export type CreateApplicationTaskMutationVariables = {applicationId: string;data: CreateApplicationTaskRequest}
 
-    /**
- * @summary Create a task about an application
- */
+    /** @summary Create a task about an application */
 export const createCreateApplicationTask = <TError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>,
     TContext = unknown>(options?: () => { mutation?:CreateMutationOptions<Awaited<ReturnType<typeof createApplicationTask>>, TError,CreateApplicationTaskMutationVariables, TContext>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient): CreateMutationResult<
@@ -10965,7 +10289,6 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 export type ListApplicationTasksQueryResult = NonNullable<Awaited<ReturnType<typeof listApplicationTasks>>>
 export type ListApplicationTasksQueryError = ErrorType<void>
-
 
 
 export function createListApplicationTasks<TData = Awaited<ReturnType<typeof listApplicationTasks>>, TError = ErrorType<void>>(
@@ -11072,10 +10395,7 @@ export type DownloadApplicationFileQueryResult = NonNullable<Awaited<ReturnType<
 export type DownloadApplicationFileQueryError = ErrorType<void | ProblemDetails>
 
 
-/**
- * @summary Download an application's file
- */
-
+/** @summary Download an application's file */
 export function createDownloadApplicationFile<TData = Awaited<ReturnType<typeof downloadApplicationFile>>, TError = ErrorType<void | ProblemDetails>>(
  applicationId: () =>  string,
     fileId: () =>  string, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof downloadApplicationFile>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
@@ -11173,10 +10493,7 @@ export type ListCandidatesQueryResult = NonNullable<Awaited<ReturnType<typeof li
 export type ListCandidatesQueryError = ErrorType<void>
 
 
-/**
- * @summary List candidates
- */
-
+/** @summary List candidates */
 export function createListCandidates<TData = Awaited<ReturnType<typeof listCandidates>>, TError = ErrorType<void>>(
   options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof listCandidates>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -11277,10 +10594,7 @@ export type GetCandidateQueryResult = NonNullable<Awaited<ReturnType<typeof getC
 export type GetCandidateQueryError = ErrorType<void>
 
 
-/**
- * @summary Get a candidate
- */
-
+/** @summary Get a candidate */
 export function createGetCandidate<TData = Awaited<ReturnType<typeof getCandidate>>, TError = ErrorType<void>>(
  candidateId: () =>  string, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getCandidate>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -11373,7 +10687,6 @@ export type GetCandidateHistoryQueryResult = NonNullable<Awaited<ReturnType<type
 export type GetCandidateHistoryQueryError = ErrorType<void>
 
 
-
 export function createGetCandidateHistory<TData = Awaited<ReturnType<typeof getCandidateHistory>>, TError = ErrorType<void>>(
  candidateId: () =>  string, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getCandidateHistory>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -11435,25 +10748,11 @@ export const getEraseCandidateUrl = (candidateId: string,) => {
 export const eraseCandidate = async (candidateId: string,
     eraseCandidateRequest: EraseCandidateRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<eraseCandidateResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<eraseCandidateResponseSuccess>(getEraseCandidateUrl(candidateId),
+  return apiQueryFetch<eraseCandidateResponseSuccess>(getEraseCandidateUrl(candidateId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(eraseCandidateRequest)
   }
 );}
@@ -11584,7 +10883,6 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 export type ListDataRequestsQueryResult = NonNullable<Awaited<ReturnType<typeof listDataRequests>>>
 export type ListDataRequestsQueryError = ErrorType<void | ProblemDetails>
-
 
 
 export function createListDataRequests<TData = Awaited<ReturnType<typeof listDataRequests>>, TError = ErrorType<void | ProblemDetails>>(
@@ -11753,25 +11051,11 @@ export const getEraseDataRequestUrl = (id: string,) => {
 export const eraseDataRequest = async (id: string,
     eraseDataRequestRequest: EraseDataRequestRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<eraseDataRequestResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<eraseDataRequestResponseSuccess>(getEraseDataRequestUrl(id),
+  return apiQueryFetch<eraseDataRequestResponseSuccess>(getEraseDataRequestUrl(id),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(eraseDataRequestRequest)
   }
 );}
@@ -11873,25 +11157,11 @@ export const getDeclineDataRequestUrl = (id: string,) => {
 export const declineDataRequest = async (id: string,
     declineDataRequestRequest: DeclineDataRequestRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<declineDataRequestResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<declineDataRequestResponseSuccess>(getDeclineDataRequestUrl(id),
+  return apiQueryFetch<declineDataRequestResponseSuccess>(getDeclineDataRequestUrl(id),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(declineDataRequestRequest)
   }
 );}
@@ -12024,7 +11294,6 @@ export type GetOrganizationRetentionQueryResult = NonNullable<Awaited<ReturnType
 export type GetOrganizationRetentionQueryError = ErrorType<void | ProblemDetails>
 
 
-
 export function createGetOrganizationRetention<TData = Awaited<ReturnType<typeof getOrganizationRetention>>, TError = ErrorType<void | ProblemDetails>>(
   options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getOrganizationRetention>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -12085,25 +11354,11 @@ export const getUpdateOrganizationRetentionUrl = () => {
 
 export const updateOrganizationRetention = async (updateRetentionRequest: UpdateRetentionRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<updateOrganizationRetentionResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<updateOrganizationRetentionResponseSuccess>(getUpdateOrganizationRetentionUrl(),
+  return apiQueryFetch<updateOrganizationRetentionResponseSuccess>(getUpdateOrganizationRetentionUrl(),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateRetentionRequest)
   }
 );}
@@ -12248,7 +11503,6 @@ export type GetOrganizationRetentionHistoryQueryResult = NonNullable<Awaited<Ret
 export type GetOrganizationRetentionHistoryQueryError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>
 
 
-
 export function createGetOrganizationRetentionHistory<TData = Awaited<ReturnType<typeof getOrganizationRetentionHistory>>, TError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>>(
  params?: () =>  GetOrganizationRetentionHistoryParams, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getOrganizationRetentionHistory>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -12358,7 +11612,6 @@ export type PreviewOrganizationRetentionQueryResult = NonNullable<Awaited<Return
 export type PreviewOrganizationRetentionQueryError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>
 
 
-
 export function createPreviewOrganizationRetention<TData = Awaited<ReturnType<typeof previewOrganizationRetention>>, TError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>>(
  params?: () =>  PreviewOrganizationRetentionParams, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof previewOrganizationRetention>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -12464,10 +11717,7 @@ export type GetApplicationVerificationQueryResult = NonNullable<Awaited<ReturnTy
 export type GetApplicationVerificationQueryError = ErrorType<void>
 
 
-/**
- * @summary Get an application's verification result
- */
-
+/** @summary Get an application's verification result */
 export function createGetApplicationVerification<TData = Awaited<ReturnType<typeof getApplicationVerification>>, TError = ErrorType<void>>(
  applicationId: () =>  string, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getApplicationVerification>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -12580,10 +11830,7 @@ export type ListVerificationApplicationsQueryResult = NonNullable<Awaited<Return
 export type ListVerificationApplicationsQueryError = ErrorType<HttpValidationProblemDetails | void>
 
 
-/**
- * @summary List applications by verification level
- */
-
+/** @summary List applications by verification level */
 export function createListVerificationApplications<TData = Awaited<ReturnType<typeof listVerificationApplications>>, TError = ErrorType<HttpValidationProblemDetails | void>>(
  params?: () =>  ListVerificationApplicationsParams, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof listVerificationApplications>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -12652,25 +11899,11 @@ export const dismissVerificationAssessment = async (applicationId: string,
     assessmentId: string,
     dismissVerificationAssessmentRequest: DismissVerificationAssessmentRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<dismissVerificationAssessmentResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<dismissVerificationAssessmentResponseSuccess>(getDismissVerificationAssessmentUrl(applicationId,assessmentId),
+  return apiQueryFetch<dismissVerificationAssessmentResponseSuccess>(getDismissVerificationAssessmentUrl(applicationId,assessmentId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(dismissVerificationAssessmentRequest)
   }
 );}
@@ -12776,25 +12009,11 @@ export const explainVerificationReason = async (applicationId: string,
     signalId: string,
     explainVerificationReasonRequest: ExplainVerificationReasonRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<explainVerificationReasonResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<explainVerificationReasonResponseSuccess>(getExplainVerificationReasonUrl(applicationId,assessmentId,signalId),
+  return apiQueryFetch<explainVerificationReasonResponseSuccess>(getExplainVerificationReasonUrl(applicationId,assessmentId,signalId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(explainVerificationReasonRequest)
   }
 );}
@@ -12995,25 +12214,11 @@ export const getAddVerificationNoteUrl = (applicationId: string,) => {
 export const addVerificationNote = async (applicationId: string,
     addVerificationNoteRequest: AddVerificationNoteRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<addVerificationNoteResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<addVerificationNoteResponseSuccess>(getAddVerificationNoteUrl(applicationId),
+  return apiQueryFetch<addVerificationNoteResponseSuccess>(getAddVerificationNoteUrl(applicationId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(addVerificationNoteRequest)
   }
 );}
@@ -13226,7 +12431,6 @@ export type ListBoardsQueryResult = NonNullable<Awaited<ReturnType<typeof listBo
 export type ListBoardsQueryError = ErrorType<void>
 
 
-
 export function createListBoards<TData = Awaited<ReturnType<typeof listBoards>>, TError = ErrorType<void>>(
   options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof listBoards>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -13317,7 +12521,6 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 export type ListJobPostingsQueryResult = NonNullable<Awaited<ReturnType<typeof listJobPostings>>>
 export type ListJobPostingsQueryError = ErrorType<void>
-
 
 
 export function createListJobPostings<TData = Awaited<ReturnType<typeof listJobPostings>>, TError = ErrorType<void>>(
@@ -13523,7 +12726,6 @@ export type GetPostingCustomizationQueryResult = NonNullable<Awaited<ReturnType<
 export type GetPostingCustomizationQueryError = ErrorType<void | ProblemDetails>
 
 
-
 export function createGetPostingCustomization<TData = Awaited<ReturnType<typeof getPostingCustomization>>, TError = ErrorType<void | ProblemDetails>>(
  jobId: () =>  string,
     boardId: () =>  string, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getPostingCustomization>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
@@ -13594,25 +12796,11 @@ export const customizePosting = async (jobId: string,
     boardId: string,
     customizePostingRequest: CustomizePostingRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<customizePostingResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<customizePostingResponseSuccess>(getCustomizePostingUrl(jobId,boardId),
+  return apiQueryFetch<customizePostingResponseSuccess>(getCustomizePostingUrl(jobId,boardId),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(customizePostingRequest)
   }
 );}
@@ -13716,25 +12904,11 @@ export const previewPostingCustomization = async (jobId: string,
     boardId: string,
     customizePostingRequest: CustomizePostingRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<previewPostingCustomizationResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<previewPostingCustomizationResponseSuccess>(getPreviewPostingCustomizationUrl(jobId,boardId),
+  return apiQueryFetch<previewPostingCustomizationResponseSuccess>(getPreviewPostingCustomizationUrl(jobId,boardId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(customizePostingRequest)
   }
 );}
@@ -13862,7 +13036,6 @@ export type ListManualPostingsQueryResult = NonNullable<Awaited<ReturnType<typeo
 export type ListManualPostingsQueryError = ErrorType<void>
 
 
-
 export function createListManualPostings<TData = Awaited<ReturnType<typeof listManualPostings>>, TError = ErrorType<void>>(
  jobId: () =>  string, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof listManualPostings>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -13929,25 +13102,11 @@ export const getCreateManualPostingUrl = (jobId: string,) => {
 export const createManualPosting = async (jobId: string,
     createManualPostingRequest: CreateManualPostingRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<createManualPostingResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<createManualPostingResponseSuccess>(getCreateManualPostingUrl(jobId),
+  return apiQueryFetch<createManualPostingResponseSuccess>(getCreateManualPostingUrl(jobId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createManualPostingRequest)
   }
 );}
@@ -14075,7 +13234,6 @@ export type ListSourceApplicationsQueryResult = NonNullable<Awaited<ReturnType<t
 export type ListSourceApplicationsQueryError = ErrorType<void>
 
 
-
 export function createListSourceApplications<TData = Awaited<ReturnType<typeof listSourceApplications>>, TError = ErrorType<void>>(
  jobId: () =>  string, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof listSourceApplications>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -14139,25 +13297,11 @@ export const updateManualPosting = async (jobId: string,
     postingId: string,
     updateManualPostingRequest: UpdateManualPostingRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<updateManualPostingResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<updateManualPostingResponseSuccess>(getUpdateManualPostingUrl(jobId,postingId),
+  return apiQueryFetch<updateManualPostingResponseSuccess>(getUpdateManualPostingUrl(jobId,postingId),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateManualPostingRequest)
   }
 );}
@@ -14474,7 +13618,6 @@ export type GetJobBoardQueryResult = NonNullable<Awaited<ReturnType<typeof getJo
 export type GetJobBoardQueryError = ErrorType<void>
 
 
-
 export function createGetJobBoard<TData = Awaited<ReturnType<typeof getJobBoard>>, TError = ErrorType<void>>(
  organizationSlug: () =>  string, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getJobBoard>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -14573,7 +13716,6 @@ export type ListJobBoardJobsQueryResult = NonNullable<Awaited<ReturnType<typeof 
 export type ListJobBoardJobsQueryError = ErrorType<void>
 
 
-
 export function createListJobBoardJobs<TData = Awaited<ReturnType<typeof listJobBoardJobs>>, TError = ErrorType<void>>(
  organizationSlug: () =>  string,
     params?: () =>  ListJobBoardJobsParams, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof listJobBoardJobs>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
@@ -14665,7 +13807,6 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 export type GetJobBoardJobQueryResult = NonNullable<Awaited<ReturnType<typeof getJobBoardJob>>>
 export type GetJobBoardJobQueryError = ErrorType<void>
-
 
 
 export function createGetJobBoardJob<TData = Awaited<ReturnType<typeof getJobBoardJob>>, TError = ErrorType<void>>(
@@ -14762,7 +13903,6 @@ export type GetOrganizationQueryResult = NonNullable<Awaited<ReturnType<typeof g
 export type GetOrganizationQueryError = ErrorType<void>
 
 
-
 export function createGetOrganization<TData = Awaited<ReturnType<typeof getOrganization>>, TError = ErrorType<void>>(
   options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getOrganization>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -14823,25 +13963,11 @@ export const getUpdateOrganizationUrl = () => {
 
 export const updateOrganization = async (updateOrganizationRequest: UpdateOrganizationRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<updateOrganizationResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<updateOrganizationResponseSuccess>(getUpdateOrganizationUrl(),
+  return apiQueryFetch<updateOrganizationResponseSuccess>(getUpdateOrganizationUrl(),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateOrganizationRequest)
   }
 );}
@@ -14981,7 +14107,6 @@ export type GetOrganizationHistoryQueryResult = NonNullable<Awaited<ReturnType<t
 export type GetOrganizationHistoryQueryError = ErrorType<HttpValidationProblemDetails | void>
 
 
-
 export function createGetOrganizationHistory<TData = Awaited<ReturnType<typeof getOrganizationHistory>>, TError = ErrorType<HttpValidationProblemDetails | void>>(
  params?: () =>  GetOrganizationHistoryParams, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getOrganizationHistory>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -15084,7 +14209,6 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 export type GetOrganizationBrandingHistoryQueryResult = NonNullable<Awaited<ReturnType<typeof getOrganizationBrandingHistory>>>
 export type GetOrganizationBrandingHistoryQueryError = ErrorType<HttpValidationProblemDetails | void>
-
 
 
 export function createGetOrganizationBrandingHistory<TData = Awaited<ReturnType<typeof getOrganizationBrandingHistory>>, TError = ErrorType<HttpValidationProblemDetails | void>>(
@@ -15191,7 +14315,6 @@ export type GetOrganizationVerificationSettingsHistoryQueryResult = NonNullable<
 export type GetOrganizationVerificationSettingsHistoryQueryError = ErrorType<HttpValidationProblemDetails | void>
 
 
-
 export function createGetOrganizationVerificationSettingsHistory<TData = Awaited<ReturnType<typeof getOrganizationVerificationSettingsHistory>>, TError = ErrorType<HttpValidationProblemDetails | void>>(
  params?: () =>  GetOrganizationVerificationSettingsHistoryParams, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getOrganizationVerificationSettingsHistory>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -15252,25 +14375,11 @@ export const getUpdateCareersEmbeddingUrl = () => {
 
 export const updateCareersEmbedding = async (updateCareersEmbeddingRequest: UpdateCareersEmbeddingRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<updateCareersEmbeddingResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<updateCareersEmbeddingResponseSuccess>(getUpdateCareersEmbeddingUrl(),
+  return apiQueryFetch<updateCareersEmbeddingResponseSuccess>(getUpdateCareersEmbeddingUrl(),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateCareersEmbeddingRequest)
   }
 );}
@@ -15398,7 +14507,6 @@ export type GetOrganizationSetupQueryResult = NonNullable<Awaited<ReturnType<typ
 export type GetOrganizationSetupQueryError = ErrorType<void>
 
 
-
 export function createGetOrganizationSetup<TData = Awaited<ReturnType<typeof getOrganizationSetup>>, TError = ErrorType<void>>(
   options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getOrganizationSetup>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -15459,25 +14567,11 @@ export const getSkipSetupStepUrl = () => {
 
 export const skipSetupStep = async (skipSetupStepRequest: SkipSetupStepRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<skipSetupStepResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<skipSetupStepResponseSuccess>(getSkipSetupStepUrl(),
+  return apiQueryFetch<skipSetupStepResponseSuccess>(getSkipSetupStepUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(skipSetupStepRequest)
   }
 );}
@@ -15795,7 +14889,6 @@ export type GetOrganizationBrandingQueryResult = NonNullable<Awaited<ReturnType<
 export type GetOrganizationBrandingQueryError = ErrorType<void>
 
 
-
 export function createGetOrganizationBranding<TData = Awaited<ReturnType<typeof getOrganizationBranding>>, TError = ErrorType<void>>(
   options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getOrganizationBranding>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -15856,25 +14949,11 @@ export const getUpdateOrganizationBrandingUrl = () => {
 
 export const updateOrganizationBranding = async (updateBrandingRequest: UpdateBrandingRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<updateOrganizationBrandingResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<updateOrganizationBrandingResponseSuccess>(getUpdateOrganizationBrandingUrl(),
+  return apiQueryFetch<updateOrganizationBrandingResponseSuccess>(getUpdateOrganizationBrandingUrl(),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateBrandingRequest)
   }
 );}
@@ -16009,7 +15088,6 @@ export type CheckBrandingContrastQueryResult = NonNullable<Awaited<ReturnType<ty
 export type CheckBrandingContrastQueryError = ErrorType<HttpValidationProblemDetails | void>
 
 
-
 export function createCheckBrandingContrast<TData = Awaited<ReturnType<typeof checkBrandingContrast>>, TError = ErrorType<HttpValidationProblemDetails | void>>(
  params?: () =>  CheckBrandingContrastParams, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof checkBrandingContrast>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -16065,25 +15143,11 @@ export const getCreateBrandImageUploadUrl = () => {
 
 export const createBrandImageUpload = async (brandImageUploadRequest: BrandImageUploadRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<createBrandImageUploadResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<createBrandImageUploadResponseSuccess>(getCreateBrandImageUploadUrl(),
+  return apiQueryFetch<createBrandImageUploadResponseSuccess>(getCreateBrandImageUploadUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(brandImageUploadRequest)
   }
 );}
@@ -16311,7 +15375,6 @@ export type GetBrandImageQueryResult = NonNullable<Awaited<ReturnType<typeof get
 export type GetBrandImageQueryError = ErrorType<void>
 
 
-
 export function createGetBrandImage<TData = Awaited<ReturnType<typeof getBrandImage>>, TError = ErrorType<void>>(
  imageId: () =>  string, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getBrandImage>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -16399,7 +15462,6 @@ export type GetOrganizationVerificationSettingsQueryResult = NonNullable<Awaited
 export type GetOrganizationVerificationSettingsQueryError = ErrorType<void>
 
 
-
 export function createGetOrganizationVerificationSettings<TData = Awaited<ReturnType<typeof getOrganizationVerificationSettings>>, TError = ErrorType<void>>(
   options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getOrganizationVerificationSettings>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -16455,25 +15517,11 @@ export const getUpdateOrganizationVerificationSettingsUrl = () => {
 
 export const updateOrganizationVerificationSettings = async (updateVerificationSettingsRequest: UpdateVerificationSettingsRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<updateOrganizationVerificationSettingsResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<updateOrganizationVerificationSettingsResponseSuccess>(getUpdateOrganizationVerificationSettingsUrl(),
+  return apiQueryFetch<updateOrganizationVerificationSettingsResponseSuccess>(getUpdateOrganizationVerificationSettingsUrl(),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateVerificationSettingsRequest)
   }
 );}
@@ -16564,25 +15612,11 @@ export const getListVerificationModelsUrl = () => {
 
 export const listVerificationModels = async (verificationModelRequest: VerificationModelRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<listVerificationModelsResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<listVerificationModelsResponseSuccess>(getListVerificationModelsUrl(),
+  return apiQueryFetch<listVerificationModelsResponseSuccess>(getListVerificationModelsUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(verificationModelRequest)
   }
 );}
@@ -16673,25 +15707,11 @@ export const getTestVerificationModelUrl = () => {
 
 export const testVerificationModel = async (verificationModelRequest: VerificationModelRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<testVerificationModelResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<testVerificationModelResponseSuccess>(getTestVerificationModelUrl(),
+  return apiQueryFetch<testVerificationModelResponseSuccess>(getTestVerificationModelUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(verificationModelRequest)
   }
 );}
@@ -16814,7 +15834,6 @@ export type ListHeadingFontsQueryResult = NonNullable<Awaited<ReturnType<typeof 
 export type ListHeadingFontsQueryError = ErrorType<void>
 
 
-
 export function createListHeadingFonts<TData = Awaited<ReturnType<typeof listHeadingFonts>>, TError = ErrorType<void>>(
   options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof listHeadingFonts>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -16907,7 +15926,6 @@ export type GetHeadingFontPreviewQueryResult = NonNullable<Awaited<ReturnType<ty
 export type GetHeadingFontPreviewQueryError = ErrorType<void>
 
 
-
 export function createGetHeadingFontPreview<TData = Awaited<ReturnType<typeof getHeadingFontPreview>>, TError = ErrorType<void>>(
  fontId: () =>  string, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getHeadingFontPreview>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -16993,7 +16011,6 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 export type ListTeamMembersQueryResult = NonNullable<Awaited<ReturnType<typeof listTeamMembers>>>
 export type ListTeamMembersQueryError = ErrorType<void>
-
 
 
 export function createListTeamMembers<TData = Awaited<ReturnType<typeof listTeamMembers>>, TError = ErrorType<void>>(
@@ -17088,7 +16105,6 @@ export type ListMemberJobsQueryResult = NonNullable<Awaited<ReturnType<typeof li
 export type ListMemberJobsQueryError = ErrorType<void>
 
 
-
 export function createListMemberJobs<TData = Awaited<ReturnType<typeof listMemberJobs>>, TError = ErrorType<void>>(
  memberId: () =>  string, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof listMemberJobs>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -17181,7 +16197,6 @@ export type ListInvitationsQueryResult = NonNullable<Awaited<ReturnType<typeof l
 export type ListInvitationsQueryError = ErrorType<void | ProblemDetails>
 
 
-
 export function createListInvitations<TData = Awaited<ReturnType<typeof listInvitations>>, TError = ErrorType<void | ProblemDetails>>(
   options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof listInvitations>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -17247,25 +16262,11 @@ export const getCreateInvitationUrl = () => {
 
 export const createInvitation = async (invitationRequest: InvitationRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<createInvitationResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<createInvitationResponseSuccess>(getCreateInvitationUrl(),
+  return apiQueryFetch<createInvitationResponseSuccess>(getCreateInvitationUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(invitationRequest)
   }
 );}
@@ -17393,7 +16394,6 @@ export type ListMembershipLogQueryResult = NonNullable<Awaited<ReturnType<typeof
 export type ListMembershipLogQueryError = ErrorType<void | ProblemDetails>
 
 
-
 export function createListMembershipLog<TData = Awaited<ReturnType<typeof listMembershipLog>>, TError = ErrorType<void | ProblemDetails>>(
   options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof listMembershipLog>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -17503,7 +16503,6 @@ export type GetTeamHistoryQueryResult = NonNullable<Awaited<ReturnType<typeof ge
 export type GetTeamHistoryQueryError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>
 
 
-
 export function createGetTeamHistory<TData = Awaited<ReturnType<typeof getTeamHistory>>, TError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>>(
  params?: () =>  GetTeamHistoryParams, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getTeamHistory>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -17601,7 +16600,6 @@ export type GetTeamLastUpdateQueryResult = NonNullable<Awaited<ReturnType<typeof
 export type GetTeamLastUpdateQueryError = ErrorType<void | ProblemDetails>
 
 
-
 export function createGetTeamLastUpdate<TData = Awaited<ReturnType<typeof getTeamLastUpdate>>, TError = ErrorType<void | ProblemDetails>>(
   options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getTeamLastUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -17668,25 +16666,11 @@ export const getChangeMemberRoleUrl = (memberId: string,) => {
 export const changeMemberRole = async (memberId: string,
     changeMemberRoleRequest: ChangeMemberRoleRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<changeMemberRoleResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<changeMemberRoleResponseSuccess>(getChangeMemberRoleUrl(memberId),
+  return apiQueryFetch<changeMemberRoleResponseSuccess>(getChangeMemberRoleUrl(memberId),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(changeMemberRoleRequest)
   }
 );}
@@ -17783,25 +16767,11 @@ export const getChangeMemberJobAccessUrl = (memberId: string,) => {
 export const changeMemberJobAccess = async (memberId: string,
     changeMemberJobAccessRequest: ChangeMemberJobAccessRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<changeMemberJobAccessResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<changeMemberJobAccessResponseSuccess>(getChangeMemberJobAccessUrl(memberId),
+  return apiQueryFetch<changeMemberJobAccessResponseSuccess>(getChangeMemberJobAccessUrl(memberId),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(changeMemberJobAccessRequest)
   }
 );}
@@ -18124,7 +17094,6 @@ export type GetAccountQueryResult = NonNullable<Awaited<ReturnType<typeof getAcc
 export type GetAccountQueryError = ErrorType<void>
 
 
-
 export function createGetAccount<TData = Awaited<ReturnType<typeof getAccount>>, TError = ErrorType<void>>(
   options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getAccount>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -18217,7 +17186,6 @@ export type GetAccountNotificationsQueryResult = NonNullable<Awaited<ReturnType<
 export type GetAccountNotificationsQueryError = ErrorType<void>
 
 
-
 export function createGetAccountNotifications<TData = Awaited<ReturnType<typeof getAccountNotifications>>, TError = ErrorType<void>>(
   options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getAccountNotifications>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -18273,25 +17241,11 @@ export const getUpdateAccountNotificationsUrl = () => {
 
 export const updateAccountNotifications = async (updateAccountNotificationsRequest: UpdateAccountNotificationsRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<updateAccountNotificationsResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<updateAccountNotificationsResponseSuccess>(getUpdateAccountNotificationsUrl(),
+  return apiQueryFetch<updateAccountNotificationsResponseSuccess>(getUpdateAccountNotificationsUrl(),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateAccountNotificationsRequest)
   }
 );}
@@ -18419,7 +17373,6 @@ export type GetAccountSignInQueryResult = NonNullable<Awaited<ReturnType<typeof 
 export type GetAccountSignInQueryError = ErrorType<void>
 
 
-
 export function createGetAccountSignIn<TData = Awaited<ReturnType<typeof getAccountSignIn>>, TError = ErrorType<void>>(
   options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getAccountSignIn>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -18475,25 +17428,11 @@ export const getUpdateProfileUrl = () => {
 
 export const updateProfile = async (updateProfileRequest: UpdateProfileRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<updateProfileResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<updateProfileResponseSuccess>(getUpdateProfileUrl(),
+  return apiQueryFetch<updateProfileResponseSuccess>(getUpdateProfileUrl(),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateProfileRequest)
   }
 );}
@@ -18584,25 +17523,11 @@ export const getFillTimeZoneUrl = () => {
 
 export const fillTimeZone = async (fillTimeZoneRequest: FillTimeZoneRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<fillTimeZoneResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<fillTimeZoneResponseSuccess>(getFillTimeZoneUrl(),
+  return apiQueryFetch<fillTimeZoneResponseSuccess>(getFillTimeZoneUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(fillTimeZoneRequest)
   }
 );}
@@ -18688,25 +17613,11 @@ export const getUpdateAccountPreferencesUrl = () => {
 
 export const updateAccountPreferences = async (updateAccountPreferencesRequest: UpdateAccountPreferencesRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<updateAccountPreferencesResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<updateAccountPreferencesResponseSuccess>(getUpdateAccountPreferencesUrl(),
+  return apiQueryFetch<updateAccountPreferencesResponseSuccess>(getUpdateAccountPreferencesUrl(),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateAccountPreferencesRequest)
   }
 );}
@@ -18797,25 +17708,11 @@ export const getUploadPhotoUrl = () => {
 
 export const uploadPhoto = async (uploadPhotoRequest: UploadPhotoRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<uploadPhotoResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<uploadPhotoResponseSuccess>(getUploadPhotoUrl(),
+  return apiQueryFetch<uploadPhotoResponseSuccess>(getUploadPhotoUrl(),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(uploadPhotoRequest)
   }
 );}
@@ -19123,7 +18020,6 @@ export type GetInterviewHoursQueryResult = NonNullable<Awaited<ReturnType<typeof
 export type GetInterviewHoursQueryError = ErrorType<void>
 
 
-
 export function createGetInterviewHours<TData = Awaited<ReturnType<typeof getInterviewHours>>, TError = ErrorType<void>>(
   options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getInterviewHours>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -19179,25 +18075,11 @@ export const getUpdateInterviewHoursUrl = () => {
 
 export const updateInterviewHours = async (updateInterviewHoursRequest: UpdateInterviewHoursRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<updateInterviewHoursResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<updateInterviewHoursResponseSuccess>(getUpdateInterviewHoursUrl(),
+  return apiQueryFetch<updateInterviewHoursResponseSuccess>(getUpdateInterviewHoursUrl(),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateInterviewHoursRequest)
   }
 );}
@@ -19498,7 +18380,6 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 export type ListNotificationsQueryResult = NonNullable<Awaited<ReturnType<typeof listNotifications>>>
 export type ListNotificationsQueryError = ErrorType<void>
-
 
 
 export function createListNotifications<TData = Awaited<ReturnType<typeof listNotifications>>, TError = ErrorType<void>>(
@@ -19873,7 +18754,6 @@ export type GetActivityQueryResult = NonNullable<Awaited<ReturnType<typeof getAc
 export type GetActivityQueryError = ErrorType<HttpValidationProblemDetails | void>
 
 
-
 export function createGetActivity<TData = Awaited<ReturnType<typeof getActivity>>, TError = ErrorType<HttpValidationProblemDetails | void>>(
  params?: () =>  GetActivityParams, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getActivity>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -20046,7 +18926,6 @@ export type ListViewsQueryResult = NonNullable<Awaited<ReturnType<typeof listVie
 export type ListViewsQueryError = ErrorType<void>
 
 
-
 export function createListViews<TData = Awaited<ReturnType<typeof listViews>>, TError = ErrorType<void>>(
   options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof listViews>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -20102,25 +18981,11 @@ export const getCreateViewUrl = () => {
 
 export const createView = async (createViewRequest: CreateViewRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<createViewResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<createViewResponseSuccess>(getCreateViewUrl(),
+  return apiQueryFetch<createViewResponseSuccess>(getCreateViewUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createViewRequest)
   }
 );}
@@ -20217,25 +19082,11 @@ export const getUpdateViewUrl = (viewId: string,) => {
 export const updateView = async (viewId: string,
     updateViewRequest: UpdateViewRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<updateViewResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<updateViewResponseSuccess>(getUpdateViewUrl(viewId),
+  return apiQueryFetch<updateViewResponseSuccess>(getUpdateViewUrl(viewId),
   {
     ...options,
     method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateViewRequest)
   }
 );}
@@ -20521,25 +19372,11 @@ export const getUpdateHiddenViewsUrl = () => {
 
 export const updateHiddenViews = async (updateHiddenViewsRequest: UpdateHiddenViewsRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<updateHiddenViewsResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<updateHiddenViewsResponseSuccess>(getUpdateHiddenViewsUrl(),
+  return apiQueryFetch<updateHiddenViewsResponseSuccess>(getUpdateHiddenViewsUrl(),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateHiddenViewsRequest)
   }
 );}
@@ -20932,7 +19769,6 @@ export type GetJobHiringTeamQueryResult = NonNullable<Awaited<ReturnType<typeof 
 export type GetJobHiringTeamQueryError = ErrorType<void>
 
 
-
 export function createGetJobHiringTeam<TData = Awaited<ReturnType<typeof getJobHiringTeam>>, TError = ErrorType<void>>(
  jobId: () =>  string, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getJobHiringTeam>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -20994,25 +19830,11 @@ export const getSetJobHiringTeamUrl = (jobId: string,) => {
 export const setJobHiringTeam = async (jobId: string,
     hiringTeamRequest: HiringTeamRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<setJobHiringTeamResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<setJobHiringTeamResponseSuccess>(getSetJobHiringTeamUrl(jobId),
+  return apiQueryFetch<setJobHiringTeamResponseSuccess>(getSetJobHiringTeamUrl(jobId),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(hiringTeamRequest)
   }
 );}
@@ -21135,7 +19957,6 @@ export type ListTeamsQueryResult = NonNullable<Awaited<ReturnType<typeof listTea
 export type ListTeamsQueryError = ErrorType<void>
 
 
-
 export function createListTeams<TData = Awaited<ReturnType<typeof listTeams>>, TError = ErrorType<void>>(
   options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof listTeams>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -21191,25 +20012,11 @@ export const getCreateTeamUrl = () => {
 
 export const createTeam = async (teamRequest: TeamRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<createTeamResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<createTeamResponseSuccess>(getCreateTeamUrl(),
+  return apiQueryFetch<createTeamResponseSuccess>(getCreateTeamUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(teamRequest)
   }
 );}
@@ -21339,7 +20146,6 @@ export type GetSuggestedTeamQueryResult = NonNullable<Awaited<ReturnType<typeof 
 export type GetSuggestedTeamQueryError = ErrorType<void>
 
 
-
 export function createGetSuggestedTeam<TData = Awaited<ReturnType<typeof getSuggestedTeam>>, TError = ErrorType<void>>(
  params?: () =>  GetSuggestedTeamParams, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getSuggestedTeam>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -21401,25 +20207,11 @@ export const getUpdateTeamUrl = (teamId: string,) => {
 export const updateTeam = async (teamId: string,
     teamRequest: TeamRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<updateTeamResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<updateTeamResponseSuccess>(getUpdateTeamUrl(teamId),
+  return apiQueryFetch<updateTeamResponseSuccess>(getUpdateTeamUrl(teamId),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(teamRequest)
   }
 );}
@@ -21637,7 +20429,6 @@ export type ListRolesQueryResult = NonNullable<Awaited<ReturnType<typeof listRol
 export type ListRolesQueryError = ErrorType<void>
 
 
-
 export function createListRoles<TData = Awaited<ReturnType<typeof listRoles>>, TError = ErrorType<void>>(
   options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof listRoles>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -21693,25 +20484,11 @@ export const getCreateRoleUrl = () => {
 
 export const createRole = async (createRoleRequest: CreateRoleRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<createRoleResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<createRoleResponseSuccess>(getCreateRoleUrl(),
+  return apiQueryFetch<createRoleResponseSuccess>(getCreateRoleUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createRoleRequest)
   }
 );}
@@ -21839,7 +20616,6 @@ export type GetRoleQueryResult = NonNullable<Awaited<ReturnType<typeof getRole>>
 export type GetRoleQueryError = ErrorType<void>
 
 
-
 export function createGetRole<TData = Awaited<ReturnType<typeof getRole>>, TError = ErrorType<void>>(
  roleId: () =>  string, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getRole>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -21901,25 +20677,11 @@ export const getUpdateRoleUrl = (roleId: string,) => {
 export const updateRole = async (roleId: string,
     updateRoleRequest: UpdateRoleRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<updateRoleResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<updateRoleResponseSuccess>(getUpdateRoleUrl(roleId),
+  return apiQueryFetch<updateRoleResponseSuccess>(getUpdateRoleUrl(roleId),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateRoleRequest)
   }
 );}
@@ -22163,7 +20925,6 @@ export type GetRoleHistoryQueryResult = NonNullable<Awaited<ReturnType<typeof ge
 export type GetRoleHistoryQueryError = ErrorType<HttpValidationProblemDetails | void>
 
 
-
 export function createGetRoleHistory<TData = Awaited<ReturnType<typeof getRoleHistory>>, TError = ErrorType<HttpValidationProblemDetails | void>>(
  roleId: () =>  string,
     params?: () =>  GetRoleHistoryParams, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getRoleHistory>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
@@ -22258,7 +21019,6 @@ export type ListApiKeysQueryResult = NonNullable<Awaited<ReturnType<typeof listA
 export type ListApiKeysQueryError = ErrorType<void | ProblemDetails>
 
 
-
 export function createListApiKeys<TData = Awaited<ReturnType<typeof listApiKeys>>, TError = ErrorType<void | ProblemDetails>>(
   options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof listApiKeys>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -22314,25 +21074,11 @@ export const getCreateApiKeyUrl = () => {
 
 export const createApiKey = async (createApiKeyRequest: CreateApiKeyRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<createApiKeyResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<createApiKeyResponseSuccess>(getCreateApiKeyUrl(),
+  return apiQueryFetch<createApiKeyResponseSuccess>(getCreateApiKeyUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createApiKeyRequest)
   }
 );}
@@ -22477,7 +21223,6 @@ export type GetApiKeysHistoryQueryResult = NonNullable<Awaited<ReturnType<typeof
 export type GetApiKeysHistoryQueryError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>
 
 
-
 export function createGetApiKeysHistory<TData = Awaited<ReturnType<typeof getApiKeysHistory>>, TError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>>(
  params?: () =>  GetApiKeysHistoryParams, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getApiKeysHistory>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -22575,7 +21320,6 @@ export type GetApiKeysLastUpdateQueryResult = NonNullable<Awaited<ReturnType<typ
 export type GetApiKeysLastUpdateQueryError = ErrorType<void | ProblemDetails>
 
 
-
 export function createGetApiKeysLastUpdate<TData = Awaited<ReturnType<typeof getApiKeysLastUpdate>>, TError = ErrorType<void | ProblemDetails>>(
   options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getApiKeysLastUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -22671,7 +21415,6 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 export type GetApiKeyQueryResult = NonNullable<Awaited<ReturnType<typeof getApiKey>>>
 export type GetApiKeyQueryError = ErrorType<void | ProblemDetails>
-
 
 
 export function createGetApiKey<TData = Awaited<ReturnType<typeof getApiKey>>, TError = ErrorType<void | ProblemDetails>>(
@@ -22814,25 +21557,11 @@ export const getValidateWorkflowUrl = () => {
 
 export const validateWorkflow = async (validateWorkflowRequest: ValidateWorkflowRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<validateWorkflowResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<validateWorkflowResponseSuccess>(getValidateWorkflowUrl(),
+  return apiQueryFetch<validateWorkflowResponseSuccess>(getValidateWorkflowUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(validateWorkflowRequest)
   }
 );}
@@ -22918,25 +21647,11 @@ export const getSimulateWorkflowUrl = () => {
 
 export const simulateWorkflow = async (simulateWorkflowRequest: SimulateWorkflowRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<simulateWorkflowResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<simulateWorkflowResponseSuccess>(getSimulateWorkflowUrl(),
+  return apiQueryFetch<simulateWorkflowResponseSuccess>(getSimulateWorkflowUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(simulateWorkflowRequest)
   }
 );}
@@ -23032,25 +21747,11 @@ export const getSendTryItEmailsUrl = () => {
 
 export const sendTryItEmails = async (tryItEmailsRequest: TryItEmailsRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<sendTryItEmailsResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<sendTryItEmailsResponseSuccess>(getSendTryItEmailsUrl(),
+  return apiQueryFetch<sendTryItEmailsResponseSuccess>(getSendTryItEmailsUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(tryItEmailsRequest)
   }
 );}
@@ -23176,7 +21877,6 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 export type ListAutomationRunsQueryResult = NonNullable<Awaited<ReturnType<typeof listAutomationRuns>>>
 export type ListAutomationRunsQueryError = ErrorType<void>
-
 
 
 export function createListAutomationRuns<TData = Awaited<ReturnType<typeof listAutomationRuns>>, TError = ErrorType<void>>(
@@ -23373,7 +22073,6 @@ export type GetApplicationDecisionRecordQueryResult = NonNullable<Awaited<Return
 export type GetApplicationDecisionRecordQueryError = ErrorType<void>
 
 
-
 export function createGetApplicationDecisionRecord<TData = Awaited<ReturnType<typeof getApplicationDecisionRecord>>, TError = ErrorType<void>>(
  applicationId: () =>  string, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getApplicationDecisionRecord>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -23466,7 +22165,6 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 export type ListTasksQueryResult = NonNullable<Awaited<ReturnType<typeof listTasks>>>
 export type ListTasksQueryError = ErrorType<void>
-
 
 
 export function createListTasks<TData = Awaited<ReturnType<typeof listTasks>>, TError = ErrorType<void>>(
@@ -23764,10 +22462,7 @@ export type ListTagsQueryResult = NonNullable<Awaited<ReturnType<typeof listTags
 export type ListTagsQueryError = ErrorType<void>
 
 
-/**
- * @summary List the organization's tags
- */
-
+/** @summary List the organization's tags */
 export function createListTags<TData = Awaited<ReturnType<typeof listTags>>, TError = ErrorType<void>>(
   options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof listTags>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -23940,25 +22635,11 @@ export const getRenameTagUrl = () => {
 
 export const renameTag = async (renameTagRequest: RenameTagRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<renameTagResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<renameTagResponseSuccess>(getRenameTagUrl(),
+  return apiQueryFetch<renameTagResponseSuccess>(getRenameTagUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(renameTagRequest)
   }
 );}
@@ -24059,25 +22740,11 @@ export const getMergeTagUrl = () => {
 
 export const mergeTag = async (mergeTagRequest: MergeTagRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<mergeTagResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<mergeTagResponseSuccess>(getMergeTagUrl(),
+  return apiQueryFetch<mergeTagResponseSuccess>(getMergeTagUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(mergeTagRequest)
   }
 );}
@@ -24228,10 +22895,7 @@ export type GetHiringReportQueryResult = NonNullable<Awaited<ReturnType<typeof g
 export type GetHiringReportQueryError = ErrorType<HttpValidationProblemDetails | void>
 
 
-/**
- * @summary Get the hiring report
- */
-
+/** @summary Get the hiring report */
 export function createGetHiringReport<TData = Awaited<ReturnType<typeof getHiringReport>>, TError = ErrorType<HttpValidationProblemDetails | void>>(
  params?: () =>  GetHiringReportParams, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getHiringReport>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -24356,10 +23020,7 @@ export type GetFunnelApplicationsQueryResult = NonNullable<Awaited<ReturnType<ty
 export type GetFunnelApplicationsQueryError = ErrorType<HttpValidationProblemDetails | void>
 
 
-/**
- * @summary List the applications behind a funnel step
- */
-
+/** @summary List the applications behind a funnel step */
 export function createGetFunnelApplications<TData = Awaited<ReturnType<typeof getFunnelApplications>>, TError = ErrorType<HttpValidationProblemDetails | void>>(
  kind: () =>  StageKind,
     params?: () =>  GetFunnelApplicationsParams, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getFunnelApplications>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
@@ -24479,7 +23140,6 @@ export type GetEqualityReportQueryResult = NonNullable<Awaited<ReturnType<typeof
 export type GetEqualityReportQueryError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>
 
 
-
 export function createGetEqualityReport<TData = Awaited<ReturnType<typeof getEqualityReport>>, TError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>>(
  params?: () =>  GetEqualityReportParams, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getEqualityReport>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -24580,10 +23240,7 @@ export type ListApplicationScorecardsQueryResult = NonNullable<Awaited<ReturnTyp
 export type ListApplicationScorecardsQueryError = ErrorType<void>
 
 
-/**
- * @summary List an application's scorecards
- */
-
+/** @summary List an application's scorecards */
 export function createListApplicationScorecards<TData = Awaited<ReturnType<typeof listApplicationScorecards>>, TError = ErrorType<void>>(
  applicationId: () =>  string, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof listApplicationScorecards>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -24663,25 +23320,11 @@ export const getSubmitScorecardUrl = (applicationId: string,) => {
 export const submitScorecard = async (applicationId: string,
     submitScorecardRequest: SubmitScorecardRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<submitScorecardResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<submitScorecardResponseSuccess>(getSubmitScorecardUrl(applicationId),
+  return apiQueryFetch<submitScorecardResponseSuccess>(getSubmitScorecardUrl(applicationId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(submitScorecardRequest)
   }
 );}
@@ -24724,9 +23367,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type SubmitScorecardMutationError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>
     export type SubmitScorecardMutationVariables = {applicationId: string;data: SubmitScorecardRequest}
 
-    /**
- * @summary Submit a scorecard
- */
+    /** @summary Submit a scorecard */
 export const createSubmitScorecard = <TError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>,
     TContext = unknown>(options?: () => { mutation?:CreateMutationOptions<Awaited<ReturnType<typeof submitScorecard>>, TError,SubmitScorecardMutationVariables, TContext>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient): CreateMutationResult<
@@ -24794,25 +23435,11 @@ export const getRequestScorecardUrl = (applicationId: string,) => {
 export const requestScorecard = async (applicationId: string,
     requestScorecardRequest: RequestScorecardRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<requestScorecardResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<requestScorecardResponseSuccess>(getRequestScorecardUrl(applicationId),
+  return apiQueryFetch<requestScorecardResponseSuccess>(getRequestScorecardUrl(applicationId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(requestScorecardRequest)
   }
 );}
@@ -24855,9 +23482,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type RequestScorecardMutationError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>
     export type RequestScorecardMutationVariables = {applicationId: string;data: RequestScorecardRequest}
 
-    /**
- * @summary Ask a teammate for a scorecard
- */
+    /** @summary Ask a teammate for a scorecard */
 export const createRequestScorecard = <TError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>,
     TContext = unknown>(options?: () => { mutation?:CreateMutationOptions<Awaited<ReturnType<typeof requestScorecard>>, TError,RequestScorecardMutationVariables, TContext>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient): CreateMutationResult<
@@ -24946,10 +23571,7 @@ export type ListScorecardTemplatesQueryResult = NonNullable<Awaited<ReturnType<t
 export type ListScorecardTemplatesQueryError = ErrorType<void>
 
 
-/**
- * @summary List library scorecards
- */
-
+/** @summary List library scorecards */
 export function createListScorecardTemplates<TData = Awaited<ReturnType<typeof listScorecardTemplates>>, TError = ErrorType<void>>(
   options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof listScorecardTemplates>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -25018,25 +23640,11 @@ export const getCreateScorecardTemplateUrl = () => {
  */
 export const createScorecardTemplate = async (createScorecardTemplateRequest: CreateScorecardTemplateRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<createScorecardTemplateResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<createScorecardTemplateResponseSuccess>(getCreateScorecardTemplateUrl(),
+  return apiQueryFetch<createScorecardTemplateResponseSuccess>(getCreateScorecardTemplateUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createScorecardTemplateRequest)
   }
 );}
@@ -25079,9 +23687,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CreateScorecardTemplateMutationError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>
     export type CreateScorecardTemplateMutationVariables = {data: CreateScorecardTemplateRequest}
 
-    /**
- * @summary Create a library scorecard
- */
+    /** @summary Create a library scorecard */
 export const createCreateScorecardTemplate = <TError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>,
     TContext = unknown>(options?: () => { mutation?:CreateMutationOptions<Awaited<ReturnType<typeof createScorecardTemplate>>, TError,CreateScorecardTemplateMutationVariables, TContext>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient): CreateMutationResult<
@@ -25175,10 +23781,7 @@ export type GetScorecardTemplateQueryResult = NonNullable<Awaited<ReturnType<typ
 export type GetScorecardTemplateQueryError = ErrorType<void>
 
 
-/**
- * @summary Get a library scorecard
- */
-
+/** @summary Get a library scorecard */
 export function createGetScorecardTemplate<TData = Awaited<ReturnType<typeof getScorecardTemplate>>, TError = ErrorType<void>>(
  templateId: () =>  string, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getScorecardTemplate>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -25253,25 +23856,11 @@ export const getUpdateScorecardTemplateUrl = (templateId: string,) => {
 export const updateScorecardTemplate = async (templateId: string,
     updateScorecardTemplateRequest: UpdateScorecardTemplateRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<updateScorecardTemplateResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<updateScorecardTemplateResponseSuccess>(getUpdateScorecardTemplateUrl(templateId),
+  return apiQueryFetch<updateScorecardTemplateResponseSuccess>(getUpdateScorecardTemplateUrl(templateId),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateScorecardTemplateRequest)
   }
 );}
@@ -25314,9 +23903,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UpdateScorecardTemplateMutationError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>
     export type UpdateScorecardTemplateMutationVariables = {templateId: string;data: UpdateScorecardTemplateRequest}
 
-    /**
- * @summary Edit a library scorecard
- */
+    /** @summary Edit a library scorecard */
 export const createUpdateScorecardTemplate = <TError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>,
     TContext = unknown>(options?: () => { mutation?:CreateMutationOptions<Awaited<ReturnType<typeof updateScorecardTemplate>>, TError,UpdateScorecardTemplateMutationVariables, TContext>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient): CreateMutationResult<
@@ -25426,10 +24013,7 @@ export type GetScorecardTemplateHistoryQueryResult = NonNullable<Awaited<ReturnT
 export type GetScorecardTemplateHistoryQueryError = ErrorType<HttpValidationProblemDetails | void>
 
 
-/**
- * @summary List a library scorecard's changes
- */
-
+/** @summary List a library scorecard's changes */
 export function createGetScorecardTemplateHistory<TData = Awaited<ReturnType<typeof getScorecardTemplateHistory>>, TError = ErrorType<HttpValidationProblemDetails | void>>(
  templateId: () =>  string,
     params?: () =>  GetScorecardTemplateHistoryParams, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getScorecardTemplateHistory>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
@@ -25547,9 +24131,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ArchiveScorecardTemplateMutationError = ErrorType<void | ProblemDetails>
     export type ArchiveScorecardTemplateMutationVariables = {templateId: string}
 
-    /**
- * @summary Archive a library scorecard
- */
+    /** @summary Archive a library scorecard */
 export const createArchiveScorecardTemplate = <TError = ErrorType<void | ProblemDetails>,
     TContext = unknown>(options?: () => { mutation?:CreateMutationOptions<Awaited<ReturnType<typeof archiveScorecardTemplate>>, TError,ArchiveScorecardTemplateMutationVariables, TContext>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient): CreateMutationResult<
@@ -25658,9 +24240,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UnarchiveScorecardTemplateMutationError = ErrorType<void | ProblemDetails>
     export type UnarchiveScorecardTemplateMutationVariables = {templateId: string}
 
-    /**
- * @summary Restore an archived library scorecard
- */
+    /** @summary Restore an archived library scorecard */
 export const createUnarchiveScorecardTemplate = <TError = ErrorType<void | ProblemDetails>,
     TContext = unknown>(options?: () => { mutation?:CreateMutationOptions<Awaited<ReturnType<typeof unarchiveScorecardTemplate>>, TError,UnarchiveScorecardTemplateMutationVariables, TContext>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient): CreateMutationResult<
@@ -25749,10 +24329,7 @@ export type ListFormTemplatesQueryResult = NonNullable<Awaited<ReturnType<typeof
 export type ListFormTemplatesQueryError = ErrorType<void>
 
 
-/**
- * @summary List library forms
- */
-
+/** @summary List library forms */
 export function createListFormTemplates<TData = Awaited<ReturnType<typeof listFormTemplates>>, TError = ErrorType<void>>(
   options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof listFormTemplates>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -25821,25 +24398,11 @@ export const getCreateFormTemplateUrl = () => {
  */
 export const createFormTemplate = async (createFormTemplateRequest: CreateFormTemplateRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<createFormTemplateResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<createFormTemplateResponseSuccess>(getCreateFormTemplateUrl(),
+  return apiQueryFetch<createFormTemplateResponseSuccess>(getCreateFormTemplateUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createFormTemplateRequest)
   }
 );}
@@ -25882,9 +24445,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CreateFormTemplateMutationError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>
     export type CreateFormTemplateMutationVariables = {data: CreateFormTemplateRequest}
 
-    /**
- * @summary Create a library form
- */
+    /** @summary Create a library form */
 export const createCreateFormTemplate = <TError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>,
     TContext = unknown>(options?: () => { mutation?:CreateMutationOptions<Awaited<ReturnType<typeof createFormTemplate>>, TError,CreateFormTemplateMutationVariables, TContext>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient): CreateMutationResult<
@@ -25978,10 +24539,7 @@ export type GetFormTemplateQueryResult = NonNullable<Awaited<ReturnType<typeof g
 export type GetFormTemplateQueryError = ErrorType<void>
 
 
-/**
- * @summary Get a library form
- */
-
+/** @summary Get a library form */
 export function createGetFormTemplate<TData = Awaited<ReturnType<typeof getFormTemplate>>, TError = ErrorType<void>>(
  formId: () =>  string, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getFormTemplate>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -26098,10 +24656,7 @@ export type GetFormTemplateHistoryQueryResult = NonNullable<Awaited<ReturnType<t
 export type GetFormTemplateHistoryQueryError = ErrorType<HttpValidationProblemDetails | void>
 
 
-/**
- * @summary List a library form's changes
- */
-
+/** @summary List a library form's changes */
 export function createGetFormTemplateHistory<TData = Awaited<ReturnType<typeof getFormTemplateHistory>>, TError = ErrorType<HttpValidationProblemDetails | void>>(
  formId: () =>  string,
     params?: () =>  GetFormTemplateHistoryParams, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getFormTemplateHistory>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
@@ -26178,25 +24733,11 @@ export const getCreateFormTemplateVersionUrl = (formId: string,) => {
 export const createFormTemplateVersion = async (formId: string,
     createFormTemplateVersionRequest: CreateFormTemplateVersionRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<createFormTemplateVersionResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<createFormTemplateVersionResponseSuccess>(getCreateFormTemplateVersionUrl(formId),
+  return apiQueryFetch<createFormTemplateVersionResponseSuccess>(getCreateFormTemplateVersionUrl(formId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createFormTemplateVersionRequest)
   }
 );}
@@ -26239,9 +24780,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CreateFormTemplateVersionMutationError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>
     export type CreateFormTemplateVersionMutationVariables = {formId: string;data: CreateFormTemplateVersionRequest}
 
-    /**
- * @summary Start a draft of a library form
- */
+    /** @summary Start a draft of a library form */
 export const createCreateFormTemplateVersion = <TError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>,
     TContext = unknown>(options?: () => { mutation?:CreateMutationOptions<Awaited<ReturnType<typeof createFormTemplateVersion>>, TError,CreateFormTemplateVersionMutationVariables, TContext>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient): CreateMutationResult<
@@ -26339,10 +24878,7 @@ export type GetFormTemplateVersionQueryResult = NonNullable<Awaited<ReturnType<t
 export type GetFormTemplateVersionQueryError = ErrorType<void>
 
 
-/**
- * @summary Get a version of a library form
- */
-
+/** @summary Get a version of a library form */
 export function createGetFormTemplateVersion<TData = Awaited<ReturnType<typeof getFormTemplateVersion>>, TError = ErrorType<void>>(
  formId: () =>  string,
     version: () =>  number, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getFormTemplateVersion>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
@@ -26421,25 +24957,11 @@ export const updateFormTemplateVersion = async (formId: string,
     version: number,
     updateFormTemplateVersionRequest: UpdateFormTemplateVersionRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<updateFormTemplateVersionResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<updateFormTemplateVersionResponseSuccess>(getUpdateFormTemplateVersionUrl(formId,version),
+  return apiQueryFetch<updateFormTemplateVersionResponseSuccess>(getUpdateFormTemplateVersionUrl(formId,version),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateFormTemplateVersionRequest)
   }
 );}
@@ -26482,9 +25004,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UpdateFormTemplateVersionMutationError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>
     export type UpdateFormTemplateVersionMutationVariables = {formId: string;version: number;data: UpdateFormTemplateVersionRequest}
 
-    /**
- * @summary Edit a library form's draft
- */
+    /** @summary Edit a library form's draft */
 export const createUpdateFormTemplateVersion = <TError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>,
     TContext = unknown>(options?: () => { mutation?:CreateMutationOptions<Awaited<ReturnType<typeof updateFormTemplateVersion>>, TError,UpdateFormTemplateVersionMutationVariables, TContext>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient): CreateMutationResult<
@@ -26600,9 +25120,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type PublishFormTemplateVersionMutationError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>
     export type PublishFormTemplateVersionMutationVariables = {formId: string;version: number}
 
-    /**
- * @summary Publish a library form's draft
- */
+    /** @summary Publish a library form's draft */
 export const createPublishFormTemplateVersion = <TError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>,
     TContext = unknown>(options?: () => { mutation?:CreateMutationOptions<Awaited<ReturnType<typeof publishFormTemplateVersion>>, TError,PublishFormTemplateVersionMutationVariables, TContext>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient): CreateMutationResult<
@@ -26672,25 +25190,11 @@ export const applyFormToTemplates = async (formId: string,
     version: number,
     applyFormToTemplatesRequest: ApplyFormToTemplatesRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<applyFormToTemplatesResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<applyFormToTemplatesResponseSuccess>(getApplyFormToTemplatesUrl(formId,version),
+  return apiQueryFetch<applyFormToTemplatesResponseSuccess>(getApplyFormToTemplatesUrl(formId,version),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(applyFormToTemplatesRequest)
   }
 );}
@@ -26733,9 +25237,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ApplyFormToTemplatesMutationError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>
     export type ApplyFormToTemplatesMutationVariables = {formId: string;version: number;data: ApplyFormToTemplatesRequest}
 
-    /**
- * @summary Update hiring templates to a form's latest version
- */
+    /** @summary Update hiring templates to a form's latest version */
 export const createApplyFormToTemplates = <TError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>,
     TContext = unknown>(options?: () => { mutation?:CreateMutationOptions<Awaited<ReturnType<typeof applyFormToTemplates>>, TError,ApplyFormToTemplatesMutationVariables, TContext>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient): CreateMutationResult<
@@ -26839,9 +25341,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ArchiveFormTemplateMutationError = ErrorType<void | ProblemDetails>
     export type ArchiveFormTemplateMutationVariables = {formId: string}
 
-    /**
- * @summary Archive a library form
- */
+    /** @summary Archive a library form */
 export const createArchiveFormTemplate = <TError = ErrorType<void | ProblemDetails>,
     TContext = unknown>(options?: () => { mutation?:CreateMutationOptions<Awaited<ReturnType<typeof archiveFormTemplate>>, TError,ArchiveFormTemplateMutationVariables, TContext>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient): CreateMutationResult<
@@ -26945,9 +25445,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UnarchiveFormTemplateMutationError = ErrorType<void | ProblemDetails>
     export type UnarchiveFormTemplateMutationVariables = {formId: string}
 
-    /**
- * @summary Restore an archived library form
- */
+    /** @summary Restore an archived library form */
 export const createUnarchiveFormTemplate = <TError = ErrorType<void | ProblemDetails>,
     TContext = unknown>(options?: () => { mutation?:CreateMutationOptions<Awaited<ReturnType<typeof unarchiveFormTemplate>>, TError,UnarchiveFormTemplateMutationVariables, TContext>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient): CreateMutationResult<
@@ -27140,7 +25638,6 @@ export type ListWebhookEventTypesQueryResult = NonNullable<Awaited<ReturnType<ty
 export type ListWebhookEventTypesQueryError = ErrorType<void>
 
 
-
 export function createListWebhookEventTypes<TData = Awaited<ReturnType<typeof listWebhookEventTypes>>, TError = ErrorType<void>>(
   options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof listWebhookEventTypes>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -27233,7 +25730,6 @@ export type ListWebhookEndpointsQueryResult = NonNullable<Awaited<ReturnType<typ
 export type ListWebhookEndpointsQueryError = ErrorType<void | ProblemDetails>
 
 
-
 export function createListWebhookEndpoints<TData = Awaited<ReturnType<typeof listWebhookEndpoints>>, TError = ErrorType<void | ProblemDetails>>(
   options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof listWebhookEndpoints>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -27289,25 +25785,11 @@ export const getCreateWebhookEndpointUrl = () => {
 
 export const createWebhookEndpoint = async (createWebhookEndpointRequest: CreateWebhookEndpointRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<createWebhookEndpointResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<createWebhookEndpointResponseSuccess>(getCreateWebhookEndpointUrl(),
+  return apiQueryFetch<createWebhookEndpointResponseSuccess>(getCreateWebhookEndpointUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createWebhookEndpointRequest)
   }
 );}
@@ -27440,7 +25922,6 @@ export type GetWebhookEndpointQueryResult = NonNullable<Awaited<ReturnType<typeo
 export type GetWebhookEndpointQueryError = ErrorType<void | ProblemDetails>
 
 
-
 export function createGetWebhookEndpoint<TData = Awaited<ReturnType<typeof getWebhookEndpoint>>, TError = ErrorType<void | ProblemDetails>>(
  endpointId: () =>  string, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getWebhookEndpoint>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -27502,25 +25983,11 @@ export const getUpdateWebhookEndpointUrl = (endpointId: string,) => {
 export const updateWebhookEndpoint = async (endpointId: string,
     updateWebhookEndpointRequest: UpdateWebhookEndpointRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<updateWebhookEndpointResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<updateWebhookEndpointResponseSuccess>(getUpdateWebhookEndpointUrl(endpointId),
+  return apiQueryFetch<updateWebhookEndpointResponseSuccess>(getUpdateWebhookEndpointUrl(endpointId),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateWebhookEndpointRequest)
   }
 );}
@@ -27764,7 +26231,6 @@ export type GetWebhookEndpointHistoryQueryResult = NonNullable<Awaited<ReturnTyp
 export type GetWebhookEndpointHistoryQueryError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>
 
 
-
 export function createGetWebhookEndpointHistory<TData = Awaited<ReturnType<typeof getWebhookEndpointHistory>>, TError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>>(
  endpointId: () =>  string,
     params?: () =>  GetWebhookEndpointHistoryParams, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getWebhookEndpointHistory>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
@@ -27975,7 +26441,6 @@ export type ListWebhookDeliveriesQueryResult = NonNullable<Awaited<ReturnType<ty
 export type ListWebhookDeliveriesQueryError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>
 
 
-
 export function createListWebhookDeliveries<TData = Awaited<ReturnType<typeof listWebhookDeliveries>>, TError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>>(
  endpointId: () =>  string,
     params?: () =>  ListWebhookDeliveriesParams, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof listWebhookDeliveries>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
@@ -28160,7 +26625,6 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 export type GetSlackQueryResult = NonNullable<Awaited<ReturnType<typeof getSlack>>>
 export type GetSlackQueryError = ErrorType<void>
-
 
 
 export function createGetSlack<TData = Awaited<ReturnType<typeof getSlack>>, TError = ErrorType<void>>(
@@ -28450,7 +26914,6 @@ export type ListSlackChannelsQueryResult = NonNullable<Awaited<ReturnType<typeof
 export type ListSlackChannelsQueryError = ErrorType<void | ProblemDetails>
 
 
-
 export function createListSlackChannels<TData = Awaited<ReturnType<typeof listSlackChannels>>, TError = ErrorType<void | ProblemDetails>>(
   options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof listSlackChannels>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -28511,25 +26974,11 @@ export const getUpdateSlackChannelUrl = () => {
 
 export const updateSlackChannel = async (updateSlackChannelRequest: UpdateSlackChannelRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<updateSlackChannelResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<updateSlackChannelResponseSuccess>(getUpdateSlackChannelUrl(),
+  return apiQueryFetch<updateSlackChannelResponseSuccess>(getUpdateSlackChannelUrl(),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateSlackChannelRequest)
   }
 );}
@@ -28715,25 +27164,11 @@ export const getStartSlackLinkUrl = () => {
 
 export const startSlackLink = async (startSlackLinkRequest: StartSlackLinkRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<startSlackLinkResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<startSlackLinkResponseSuccess>(getStartSlackLinkUrl(),
+  return apiQueryFetch<startSlackLinkResponseSuccess>(getStartSlackLinkUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(startSlackLinkRequest)
   }
 );}
@@ -28819,25 +27254,11 @@ export const getUpdateSlackAccountUrl = () => {
 
 export const updateSlackAccount = async (updateSlackAccountRequest: UpdateSlackAccountRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<updateSlackAccountResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<updateSlackAccountResponseSuccess>(getUpdateSlackAccountUrl(),
+  return apiQueryFetch<updateSlackAccountResponseSuccess>(getUpdateSlackAccountUrl(),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateSlackAccountRequest)
   }
 );}
@@ -29050,7 +27471,6 @@ export type GetBillingQueryResult = NonNullable<Awaited<ReturnType<typeof getBil
 export type GetBillingQueryError = ErrorType<void | ProblemDetails>
 
 
-
 export function createGetBilling<TData = Awaited<ReturnType<typeof getBilling>>, TError = ErrorType<void | ProblemDetails>>(
   options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getBilling>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -29121,25 +27541,11 @@ export const getStartBillingCheckoutUrl = () => {
 
 export const startBillingCheckout = async (startBillingCheckoutRequest: StartBillingCheckoutRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<startBillingCheckoutResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<startBillingCheckoutResponseSuccess>(getStartBillingCheckoutUrl(),
+  return apiQueryFetch<startBillingCheckoutResponseSuccess>(getStartBillingCheckoutUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(startBillingCheckoutRequest)
   }
 );}
@@ -29245,25 +27651,11 @@ export const getPreviewBillingPlanChangeUrl = () => {
 
 export const previewBillingPlanChange = async (previewBillingPlanChangeRequest: PreviewBillingPlanChangeRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<previewBillingPlanChangeResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<previewBillingPlanChangeResponseSuccess>(getPreviewBillingPlanChangeUrl(),
+  return apiQueryFetch<previewBillingPlanChangeResponseSuccess>(getPreviewBillingPlanChangeUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(previewBillingPlanChangeRequest)
   }
 );}
@@ -29369,25 +27761,11 @@ export const getChangeBillingPlanUrl = () => {
 
 export const changeBillingPlan = async (changeBillingPlanRequest: ChangeBillingPlanRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<changeBillingPlanResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<changeBillingPlanResponseSuccess>(getChangeBillingPlanUrl(),
+  return apiQueryFetch<changeBillingPlanResponseSuccess>(getChangeBillingPlanUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(changeBillingPlanRequest)
   }
 );}
@@ -29637,7 +28015,6 @@ export type ListBillingInvoicesQueryResult = NonNullable<Awaited<ReturnType<type
 export type ListBillingInvoicesQueryError = ErrorType<void | ProblemDetails>
 
 
-
 export function createListBillingInvoices<TData = Awaited<ReturnType<typeof listBillingInvoices>>, TError = ErrorType<void | ProblemDetails>>(
   options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof listBillingInvoices>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -29740,7 +28117,6 @@ export type GetBillingPaymentMethodQueryResult = NonNullable<Awaited<ReturnType<
 export type GetBillingPaymentMethodQueryError = ErrorType<void | ProblemDetails>
 
 
-
 export function createGetBillingPaymentMethod<TData = Awaited<ReturnType<typeof getBillingPaymentMethod>>, TError = ErrorType<void | ProblemDetails>>(
   options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getBillingPaymentMethod>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -29831,7 +28207,6 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 export type GetAiCreditsQueryResult = NonNullable<Awaited<ReturnType<typeof getAiCredits>>>
 export type GetAiCreditsQueryError = ErrorType<void | ProblemDetails>
-
 
 
 export function createGetAiCredits<TData = Awaited<ReturnType<typeof getAiCredits>>, TError = ErrorType<void | ProblemDetails>>(
@@ -29938,7 +28313,6 @@ export type ListAiCreditDeductionsQueryResult = NonNullable<Awaited<ReturnType<t
 export type ListAiCreditDeductionsQueryError = ErrorType<void | ProblemDetails>
 
 
-
 export function createListAiCreditDeductions<TData = Awaited<ReturnType<typeof listAiCreditDeductions>>, TError = ErrorType<void | ProblemDetails>>(
  params?: () =>  ListAiCreditDeductionsParams, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof listAiCreditDeductions>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -30036,7 +28410,6 @@ export type ListAiCreditPurchasesQueryResult = NonNullable<Awaited<ReturnType<ty
 export type ListAiCreditPurchasesQueryError = ErrorType<void | ProblemDetails>
 
 
-
 export function createListAiCreditPurchases<TData = Awaited<ReturnType<typeof listAiCreditPurchases>>, TError = ErrorType<void | ProblemDetails>>(
   options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof listAiCreditPurchases>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -30102,25 +28475,11 @@ export const getStartAiCreditCheckoutUrl = () => {
 
 export const startAiCreditCheckout = async (startAiCreditCheckoutRequest: StartAiCreditCheckoutRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<startAiCreditCheckoutResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<startAiCreditCheckoutResponseSuccess>(getStartAiCreditCheckoutUrl(),
+  return apiQueryFetch<startAiCreditCheckoutResponseSuccess>(getStartAiCreditCheckoutUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(startAiCreditCheckoutRequest)
   }
 );}
@@ -30216,25 +28575,11 @@ export const getUpdateAiCreditSettingsUrl = () => {
 
 export const updateAiCreditSettings = async (updateAiCreditSettingsRequest: UpdateAiCreditSettingsRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<updateAiCreditSettingsResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<updateAiCreditSettingsResponseSuccess>(getUpdateAiCreditSettingsUrl(),
+  return apiQueryFetch<updateAiCreditSettingsResponseSuccess>(getUpdateAiCreditSettingsUrl(),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateAiCreditSettingsRequest)
   }
 );}
@@ -30374,7 +28719,6 @@ export type GetAiUsageSummaryQueryResult = NonNullable<Awaited<ReturnType<typeof
 export type GetAiUsageSummaryQueryError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>
 
 
-
 export function createGetAiUsageSummary<TData = Awaited<ReturnType<typeof getAiUsageSummary>>, TError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>>(
  params?: () =>  GetAiUsageSummaryParams, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getAiUsageSummary>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -30477,7 +28821,6 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 export type ListAiUsageCallsQueryResult = NonNullable<Awaited<ReturnType<typeof listAiUsageCalls>>>
 export type ListAiUsageCallsQueryError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>
-
 
 
 export function createListAiUsageCalls<TData = Awaited<ReturnType<typeof listAiUsageCalls>>, TError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>>(
@@ -30584,7 +28927,6 @@ export type ExportAiUsageCallsQueryResult = NonNullable<Awaited<ReturnType<typeo
 export type ExportAiUsageCallsQueryError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>
 
 
-
 export function createExportAiUsageCalls<TData = Awaited<ReturnType<typeof exportAiUsageCalls>>, TError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>>(
  params?: () =>  ExportAiUsageCallsParams, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof exportAiUsageCalls>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -30670,7 +29012,6 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 export type GetVerificationOverviewQueryResult = NonNullable<Awaited<ReturnType<typeof getVerificationOverview>>>
 export type GetVerificationOverviewQueryError = ErrorType<void>
-
 
 
 export function createGetVerificationOverview<TData = Awaited<ReturnType<typeof getVerificationOverview>>, TError = ErrorType<void>>(
@@ -30770,7 +29111,6 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 export type ListVerificationActivityQueryResult = NonNullable<Awaited<ReturnType<typeof listVerificationActivity>>>
 export type ListVerificationActivityQueryError = ErrorType<HttpValidationProblemDetails | void>
-
 
 
 export function createListVerificationActivity<TData = Awaited<ReturnType<typeof listVerificationActivity>>, TError = ErrorType<HttpValidationProblemDetails | void>>(
@@ -30877,7 +29217,6 @@ export type ExportVerificationActivityQueryResult = NonNullable<Awaited<ReturnTy
 export type ExportVerificationActivityQueryError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>
 
 
-
 export function createExportVerificationActivity<TData = Awaited<ReturnType<typeof exportVerificationActivity>>, TError = ErrorType<HttpValidationProblemDetails | void | ProblemDetails>>(
  params?: () =>  ExportVerificationActivityParams, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof exportVerificationActivity>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -30963,7 +29302,6 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 export type GetCalendarQueryResult = NonNullable<Awaited<ReturnType<typeof getCalendar>>>
 export type GetCalendarQueryError = ErrorType<void>
-
 
 
 export function createGetCalendar<TData = Awaited<ReturnType<typeof getCalendar>>, TError = ErrorType<void>>(
@@ -31101,25 +29439,11 @@ export const getStartCalendarConnectUrl = () => {
 
 export const startCalendarConnect = async (startCalendarConnectRequest: StartCalendarConnectRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<startCalendarConnectResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<startCalendarConnectResponseSuccess>(getStartCalendarConnectUrl(),
+  return apiQueryFetch<startCalendarConnectResponseSuccess>(getStartCalendarConnectUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(startCalendarConnectRequest)
   }
 );}
@@ -31259,7 +29583,6 @@ export type ListInterviewersQueryResult = NonNullable<Awaited<ReturnType<typeof 
 export type ListInterviewersQueryError = ErrorType<void | ProblemDetails>
 
 
-
 export function createListInterviewers<TData = Awaited<ReturnType<typeof listInterviewers>>, TError = ErrorType<void | ProblemDetails>>(
  params: () =>  ListInterviewersParams, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof listInterviewers>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -31331,25 +29654,11 @@ export const getScheduleInterviewUrl = (applicationId: string,) => {
 export const scheduleInterview = async (applicationId: string,
     scheduleInterviewRequest: ScheduleInterviewRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<scheduleInterviewResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<scheduleInterviewResponseSuccess>(getScheduleInterviewUrl(applicationId),
+  return apiQueryFetch<scheduleInterviewResponseSuccess>(getScheduleInterviewUrl(applicationId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(scheduleInterviewRequest)
   }
 );}
@@ -31475,7 +29784,6 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 export type ListApplicationInterviewsQueryResult = NonNullable<Awaited<ReturnType<typeof listApplicationInterviews>>>
 export type ListApplicationInterviewsQueryError = ErrorType<void>
-
 
 
 export function createListApplicationInterviews<TData = Awaited<ReturnType<typeof listApplicationInterviews>>, TError = ErrorType<void>>(
@@ -31644,25 +29952,11 @@ export const getOfferNewInterviewTimesUrl = (interviewId: string,) => {
 export const offerNewInterviewTimes = async (interviewId: string,
     offerNewInterviewTimesRequest: OfferNewInterviewTimesRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<offerNewInterviewTimesResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<offerNewInterviewTimesResponseSuccess>(getOfferNewInterviewTimesUrl(interviewId),
+  return apiQueryFetch<offerNewInterviewTimesResponseSuccess>(getOfferNewInterviewTimesUrl(interviewId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(offerNewInterviewTimesRequest)
   }
 );}
@@ -31769,25 +30063,11 @@ export const getChangeInterviewOptionUrl = (interviewId: string,) => {
 export const changeInterviewOption = async (interviewId: string,
     changeInterviewOptionRequest: ChangeInterviewOptionRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<changeInterviewOptionResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<changeInterviewOptionResponseSuccess>(getChangeInterviewOptionUrl(interviewId),
+  return apiQueryFetch<changeInterviewOptionResponseSuccess>(getChangeInterviewOptionUrl(interviewId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(changeInterviewOptionRequest)
   }
 );}
@@ -31884,25 +30164,11 @@ export const getBookInterviewTimeUrl = (interviewId: string,) => {
 export const bookInterviewTime = async (interviewId: string,
     bookInterviewTimeRequest: BookInterviewTimeRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<bookInterviewTimeResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<bookInterviewTimeResponseSuccess>(getBookInterviewTimeUrl(interviewId),
+  return apiQueryFetch<bookInterviewTimeResponseSuccess>(getBookInterviewTimeUrl(interviewId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(bookInterviewTimeRequest)
   }
 );}
@@ -32004,25 +30270,11 @@ export const getAskForMoreInterviewTimesUrl = (interviewId: string,) => {
 export const askForMoreInterviewTimes = async (interviewId: string,
     askForMoreTimesRequest: AskForMoreTimesRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<askForMoreInterviewTimesResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<askForMoreInterviewTimesResponseSuccess>(getAskForMoreInterviewTimesUrl(interviewId),
+  return apiQueryFetch<askForMoreInterviewTimesResponseSuccess>(getAskForMoreInterviewTimesUrl(interviewId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(askForMoreTimesRequest)
   }
 );}
@@ -32118,25 +30370,11 @@ export const getPreviewInterviewOpenTimesUrl = () => {
 
 export const previewInterviewOpenTimes = async (openTimesRequest: OpenTimesRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<previewInterviewOpenTimesResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<previewInterviewOpenTimesResponseSuccess>(getPreviewInterviewOpenTimesUrl(),
+  return apiQueryFetch<previewInterviewOpenTimesResponseSuccess>(getPreviewInterviewOpenTimesUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(openTimesRequest)
   }
 );}
@@ -32232,25 +30470,11 @@ export const getListInterviewersFreeUrl = () => {
 
 export const listInterviewersFree = async (freeTimesRequest: FreeTimesRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<listInterviewersFreeResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<listInterviewersFreeResponseSuccess>(getListInterviewersFreeUrl(),
+  return apiQueryFetch<listInterviewersFreeResponseSuccess>(getListInterviewersFreeUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(freeTimesRequest)
   }
 );}
@@ -32373,7 +30597,6 @@ export type ListEmailTemplatesQueryResult = NonNullable<Awaited<ReturnType<typeo
 export type ListEmailTemplatesQueryError = ErrorType<void>
 
 
-
 export function createListEmailTemplates<TData = Awaited<ReturnType<typeof listEmailTemplates>>, TError = ErrorType<void>>(
   options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof listEmailTemplates>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -32429,25 +30652,11 @@ export const getCreateEmailTemplateUrl = () => {
 
 export const createEmailTemplate = async (createEmailTemplateRequest: CreateEmailTemplateRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<createEmailTemplateResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<createEmailTemplateResponseSuccess>(getCreateEmailTemplateUrl(),
+  return apiQueryFetch<createEmailTemplateResponseSuccess>(getCreateEmailTemplateUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createEmailTemplateRequest)
   }
 );}
@@ -32575,7 +30784,6 @@ export type GetEmailTemplateQueryResult = NonNullable<Awaited<ReturnType<typeof 
 export type GetEmailTemplateQueryError = ErrorType<void>
 
 
-
 export function createGetEmailTemplate<TData = Awaited<ReturnType<typeof getEmailTemplate>>, TError = ErrorType<void>>(
  templateId: () =>  string, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getEmailTemplate>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -32642,25 +30850,11 @@ export const getUpdateEmailTemplateUrl = (templateId: string,) => {
 export const updateEmailTemplate = async (templateId: string,
     updateEmailTemplateRequest: UpdateEmailTemplateRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<updateEmailTemplateResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<updateEmailTemplateResponseSuccess>(getUpdateEmailTemplateUrl(templateId),
+  return apiQueryFetch<updateEmailTemplateResponseSuccess>(getUpdateEmailTemplateUrl(templateId),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateEmailTemplateRequest)
   }
 );}
@@ -32897,7 +31091,6 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 export type GetEmailTemplateHistoryQueryResult = NonNullable<Awaited<ReturnType<typeof getEmailTemplateHistory>>>
 export type GetEmailTemplateHistoryQueryError = ErrorType<HttpValidationProblemDetails | void>
-
 
 
 export function createGetEmailTemplateHistory<TData = Awaited<ReturnType<typeof getEmailTemplateHistory>>, TError = ErrorType<HttpValidationProblemDetails | void>>(
@@ -33152,25 +31345,11 @@ export const getPreviewEmailTemplateUrl = () => {
 
 export const previewEmailTemplate = async (emailTemplateDraft: EmailTemplateDraft, options?: Parameters<typeof apiQueryFetch>[1]): Promise<previewEmailTemplateResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<previewEmailTemplateResponseSuccess>(getPreviewEmailTemplateUrl(),
+  return apiQueryFetch<previewEmailTemplateResponseSuccess>(getPreviewEmailTemplateUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(emailTemplateDraft)
   }
 );}
@@ -33266,25 +31445,11 @@ export const getSendTestEmailUrl = () => {
 
 export const sendTestEmail = async (emailTemplateDraft: EmailTemplateDraft, options?: Parameters<typeof apiQueryFetch>[1]): Promise<sendTestEmailResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<sendTestEmailResponseSuccess>(getSendTestEmailUrl(),
+  return apiQueryFetch<sendTestEmailResponseSuccess>(getSendTestEmailUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(emailTemplateDraft)
   }
 );}
@@ -33375,25 +31540,11 @@ export const getPreviewApplicationEmailUrl = () => {
 
 export const previewApplicationEmail = async (applicationEmailDraft: ApplicationEmailDraft, options?: Parameters<typeof apiQueryFetch>[1]): Promise<previewApplicationEmailResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<previewApplicationEmailResponseSuccess>(getPreviewApplicationEmailUrl(),
+  return apiQueryFetch<previewApplicationEmailResponseSuccess>(getPreviewApplicationEmailUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(applicationEmailDraft)
   }
 );}
@@ -33489,25 +31640,11 @@ export const getSendEmailsUrl = () => {
 
 export const sendEmails = async (sendEmailsRequest: SendEmailsRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<sendEmailsResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<sendEmailsResponseSuccess>(getSendEmailsUrl(),
+  return apiQueryFetch<sendEmailsResponseSuccess>(getSendEmailsUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(sendEmailsRequest)
   }
 );}
@@ -33635,7 +31772,6 @@ export type GetSentEmailQueryResult = NonNullable<Awaited<ReturnType<typeof getS
 export type GetSentEmailQueryError = ErrorType<void>
 
 
-
 export function createGetSentEmail<TData = Awaited<ReturnType<typeof getSentEmail>>, TError = ErrorType<void>>(
  emailId: () =>  string, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getSentEmail>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -33726,7 +31862,6 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 export type GetReceivedEmailQueryResult = NonNullable<Awaited<ReturnType<typeof getReceivedEmail>>>
 export type GetReceivedEmailQueryError = ErrorType<void>
-
 
 
 export function createGetReceivedEmail<TData = Awaited<ReturnType<typeof getReceivedEmail>>, TError = ErrorType<void>>(
@@ -33825,7 +31960,6 @@ export type DownloadReplyAttachmentQueryResult = NonNullable<Awaited<ReturnType<
 export type DownloadReplyAttachmentQueryError = ErrorType<void | ProblemDetails>
 
 
-
 export function createDownloadReplyAttachment<TData = Awaited<ReturnType<typeof downloadReplyAttachment>>, TError = ErrorType<void | ProblemDetails>>(
  replyId: () =>  string,
     attachmentId: () =>  string, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof downloadReplyAttachment>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
@@ -33918,7 +32052,6 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 export type ListCandidateEmailsQueryResult = NonNullable<Awaited<ReturnType<typeof listCandidateEmails>>>
 export type ListCandidateEmailsQueryError = ErrorType<void>
-
 
 
 export function createListCandidateEmails<TData = Awaited<ReturnType<typeof listCandidateEmails>>, TError = ErrorType<void>>(
@@ -34103,7 +32236,6 @@ export type GetOrganizationSendingDomainQueryResult = NonNullable<Awaited<Return
 export type GetOrganizationSendingDomainQueryError = ErrorType<void>
 
 
-
 export function createGetOrganizationSendingDomain<TData = Awaited<ReturnType<typeof getOrganizationSendingDomain>>, TError = ErrorType<void>>(
   options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getOrganizationSendingDomain>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -34169,25 +32301,11 @@ export const getSetOrganizationSendingDomainUrl = () => {
 
 export const setOrganizationSendingDomain = async (setSendingDomainRequest: SetSendingDomainRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<setOrganizationSendingDomainResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<setOrganizationSendingDomainResponseSuccess>(getSetOrganizationSendingDomainUrl(),
+  return apiQueryFetch<setOrganizationSendingDomainResponseSuccess>(getSetOrganizationSendingDomainUrl(),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(setSendingDomainRequest)
   }
 );}
@@ -34427,7 +32545,6 @@ export type GetOrganizationSendingDomainHistoryQueryResult = NonNullable<Awaited
 export type GetOrganizationSendingDomainHistoryQueryError = ErrorType<HttpValidationProblemDetails | void>
 
 
-
 export function createGetOrganizationSendingDomainHistory<TData = Awaited<ReturnType<typeof getOrganizationSendingDomainHistory>>, TError = ErrorType<HttpValidationProblemDetails | void>>(
  params?: () =>  GetOrganizationSendingDomainHistoryParams, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getOrganizationSendingDomainHistory>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -34615,7 +32732,6 @@ export type ListTalentPoolQueryResult = NonNullable<Awaited<ReturnType<typeof li
 export type ListTalentPoolQueryError = ErrorType<void>
 
 
-
 export function createListTalentPool<TData = Awaited<ReturnType<typeof listTalentPool>>, TError = ErrorType<void>>(
   options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof listTalentPool>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -34676,25 +32792,11 @@ export const getKeepInMindUrl = () => {
 
 export const keepInMind = async (keepInMindRequest: KeepInMindRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<keepInMindResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<keepInMindResponseSuccess>(getKeepInMindUrl(),
+  return apiQueryFetch<keepInMindResponseSuccess>(getKeepInMindUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(keepInMindRequest)
   }
 );}
@@ -34791,25 +32893,11 @@ export const getEditSavedNoteUrl = (candidateId: string,) => {
 export const editSavedNote = async (candidateId: string,
     editSavedNoteRequest: EditSavedNoteRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<editSavedNoteResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<editSavedNoteResponseSuccess>(getEditSavedNoteUrl(candidateId),
+  return apiQueryFetch<editSavedNoteResponseSuccess>(getEditSavedNoteUrl(candidateId),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(editSavedNoteRequest)
   }
 );}
@@ -34953,7 +33041,6 @@ export type GetSavedNoteHistoryQueryResult = NonNullable<Awaited<ReturnType<type
 export type GetSavedNoteHistoryQueryError = ErrorType<HttpValidationProblemDetails | void>
 
 
-
 export function createGetSavedNoteHistory<TData = Awaited<ReturnType<typeof getSavedNoteHistory>>, TError = ErrorType<HttpValidationProblemDetails | void>>(
  candidateId: () =>  string,
     params?: () =>  GetSavedNoteHistoryParams, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getSavedNoteHistory>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
@@ -35012,25 +33099,11 @@ export const getRemoveFromTalentPoolUrl = (candidateId: string,) => {
 export const removeFromTalentPool = async (candidateId: string,
     removeFromTalentPoolRequest: RemoveFromTalentPoolRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<removeFromTalentPoolResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<removeFromTalentPoolResponseSuccess>(getRemoveFromTalentPoolUrl(candidateId),
+  return apiQueryFetch<removeFromTalentPoolResponseSuccess>(getRemoveFromTalentPoolUrl(candidateId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(removeFromTalentPoolRequest)
   }
 );}
@@ -35121,25 +33194,11 @@ export const getPreviewTalentPoolInvitationUrl = () => {
 
 export const previewTalentPoolInvitation = async (invitationPreviewRequest: InvitationPreviewRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<previewTalentPoolInvitationResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<previewTalentPoolInvitationResponseSuccess>(getPreviewTalentPoolInvitationUrl(),
+  return apiQueryFetch<previewTalentPoolInvitationResponseSuccess>(getPreviewTalentPoolInvitationUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(invitationPreviewRequest)
   }
 );}
@@ -35235,25 +33294,11 @@ export const getInviteToApplyUrl = () => {
 
 export const inviteToApply = async (inviteToApplyRequest: InviteToApplyRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<inviteToApplyResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<inviteToApplyResponseSuccess>(getInviteToApplyUrl(),
+  return apiQueryFetch<inviteToApplyResponseSuccess>(getInviteToApplyUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(inviteToApplyRequest)
   }
 );}
@@ -35349,25 +33394,11 @@ export const getAddFromTalentPoolUrl = () => {
 
 export const addFromTalentPool = async (addFromTalentPoolRequest: AddFromTalentPoolRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<addFromTalentPoolResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<addFromTalentPoolResponseSuccess>(getAddFromTalentPoolUrl(),
+  return apiQueryFetch<addFromTalentPoolResponseSuccess>(getAddFromTalentPoolUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(addFromTalentPoolRequest)
   }
 );}
@@ -35483,7 +33514,6 @@ export type GetHiringTemplateDefinitionSchemaQueryResult = NonNullable<Awaited<R
 export type GetHiringTemplateDefinitionSchemaQueryError = ErrorType<unknown>
 
 
-
 export function createGetHiringTemplateDefinitionSchema<TData = Awaited<ReturnType<typeof getHiringTemplateDefinitionSchema>>, TError = ErrorType<unknown>>(
   options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getHiringTemplateDefinitionSchema>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -35564,7 +33594,6 @@ export type GetHiringWorkflowSchemaQueryResult = NonNullable<Awaited<ReturnType<
 export type GetHiringWorkflowSchemaQueryError = ErrorType<unknown>
 
 
-
 export function createGetHiringWorkflowSchema<TData = Awaited<ReturnType<typeof getHiringWorkflowSchema>>, TError = ErrorType<unknown>>(
   options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getHiringWorkflowSchema>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -35643,7 +33672,6 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 export type GetQuestionnaireSchemaQueryResult = NonNullable<Awaited<ReturnType<typeof getQuestionnaireSchema>>>
 export type GetQuestionnaireSchemaQueryError = ErrorType<unknown>
-
 
 
 export function createGetQuestionnaireSchema<TData = Awaited<ReturnType<typeof getQuestionnaireSchema>>, TError = ErrorType<unknown>>(
@@ -35743,7 +33771,6 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 export type SearchQueryResult = NonNullable<Awaited<ReturnType<typeof search>>>
 export type SearchQueryError = ErrorType<HttpValidationProblemDetails | void>
-
 
 
 export function createSearch<TData = Awaited<ReturnType<typeof search>>, TError = ErrorType<HttpValidationProblemDetails | void>>(
@@ -35850,7 +33877,6 @@ export type GetOAuthAuthorizationRequestQueryResult = NonNullable<Awaited<Return
 export type GetOAuthAuthorizationRequestQueryError = ErrorType<ProblemDetails | void>
 
 
-
 export function createGetOAuthAuthorizationRequest<TData = Awaited<ReturnType<typeof getOAuthAuthorizationRequest>>, TError = ErrorType<ProblemDetails | void>>(
  params?: () =>  GetOAuthAuthorizationRequestParams, options?: () => { query?:Partial<CreateQueryOptions<Awaited<ReturnType<typeof getOAuthAuthorizationRequest>>, TError, TData>>, request?: SecondParameter<typeof apiQueryFetch>}
  , queryClient?: () => QueryClient
@@ -35906,25 +33932,11 @@ export const getDecideOAuthAuthorizationUrl = () => {
 
 export const decideOAuthAuthorization = async (oAuthAuthorizeRequest: OAuthAuthorizeRequest, options?: Parameters<typeof apiQueryFetch>[1]): Promise<decideOAuthAuthorizationResponseSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiQueryFetch<decideOAuthAuthorizationResponseSuccess>(getDecideOAuthAuthorizationUrl(),
+  return apiQueryFetch<decideOAuthAuthorizationResponseSuccess>(getDecideOAuthAuthorizationUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(oAuthAuthorizeRequest)
   }
 );}
@@ -36050,7 +34062,6 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 export type ListOAuthConnectionsQueryResult = NonNullable<Awaited<ReturnType<typeof listOAuthConnections>>>
 export type ListOAuthConnectionsQueryError = ErrorType<void | ProblemDetails>
-
 
 
 export function createListOAuthConnections<TData = Awaited<ReturnType<typeof listOAuthConnections>>, TError = ErrorType<void | ProblemDetails>>(

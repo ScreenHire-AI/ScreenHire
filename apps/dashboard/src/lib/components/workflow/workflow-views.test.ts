@@ -723,7 +723,7 @@ describe('workflow builder', () => {
     await fireEvent.click(within(await screen.findByRole('dialog', { name: 'Phone screen' })).getByRole('link', { name: 'Edit in Automations' }));
     await vi.waitFor(() => expect(screen.getByRole('tab', { name: 'Automations' })).toHaveFocus());
     expect(screen.getByRole('tab', { name: 'Automations' })).toHaveAttribute('aria-selected', 'true');
-    expect(screen.queryByRole('dialog')).toBeNull();
+    await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 
   it("goes to the Automations tab from a card's automations chip: its one automation, or the stage's list of several", async () => {
@@ -845,6 +845,7 @@ describe('workflow graph in the builder', () => {
     renderViews('editor', 'automations');
 
     await fireEvent.click(node('Add a step to Tag screened'));
+    expect(await screen.findByRole('dialog', { name: 'Add a step to Tag screened' })).toBeInTheDocument();
     const kinds = (await screen.findAllByRole('option')).map((option) => option.textContent?.trim());
     expect(kinds).toContain('Ask a teammate to review');
     expect(kinds).not.toContain('Turn them down');
@@ -936,6 +937,34 @@ describe('workflow graph in the builder', () => {
     }
 
     expect(draft()).toEqual(workflow);
+  });
+
+  // The dashboard sets only .dark on <html>, so a canvas left to read the system scheme would be dark inside a light app.
+  it("draws the canvas in the theme the person chose, not the operating system's", async () => {
+    const chosen = preferences.themeChoice;
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query.includes('dark'),
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      addListener: () => {},
+      removeListener: () => {},
+      onchange: null,
+      dispatchEvent: () => false,
+    }));
+    try {
+      preferences.setThemeChoice('light');
+      renderViews('editor', 'automations');
+      const canvas = document.querySelector<HTMLElement>('.svelte-flow')!;
+      expect(canvas).toHaveClass('light');
+      expect(canvas).not.toHaveClass('dark');
+
+      preferences.setThemeChoice('dark');
+      await waitFor(() => expect(canvas).toHaveClass('dark'));
+    } finally {
+      preferences.setThemeChoice(chosen);
+      vi.unstubAllGlobals();
+    }
   });
 
   it('pans to a node the keyboard focuses out of view, and leaves one a press focuses where it is, so its click lands', async () => {

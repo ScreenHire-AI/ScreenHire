@@ -48,15 +48,19 @@ public sealed class GoogleIndexingClient(HttpClient http, IOptions<DistributionO
 
     private static readonly Uri PublishUri = new("https://indexing.googleapis.com/v3/urlNotifications:publish");
 
-    // Loaded as a service account key only: the untyped GoogleCredential.FromJson would honour any credential type the
-    // JSON names.
-    private readonly Lazy<ITokenAccess> credential = new(() =>
+    private readonly Lazy<ITokenAccess> credential = new(() => LoadCredential(
+        options.Value.GoogleIndexing.ServiceAccountKeyJson
+            ?? throw new InvalidOperationException("ScreenHire:Distribution:GoogleIndexing:ServiceAccountKeyJson is not set.")));
+
+    /// <summary>
+    /// Loads <paramref name="json"/> as a service account key only, scoped to the Indexing API. The untyped
+    /// GoogleCredential.FromJson would honour any credential type the JSON names; this throws for every other type.
+    /// </summary>
+    public static GoogleCredential LoadCredential(string json)
     {
-        var json = options.Value.GoogleIndexing.ServiceAccountKeyJson
-            ?? throw new InvalidOperationException("ScreenHire:Distribution:GoogleIndexing:ServiceAccountKeyJson is not set.");
         using var stream = new MemoryStream(Encoding.UTF8.GetBytes(json));
         return GoogleCredential.FromServiceAccountCredential(ServiceAccountCredential.FromServiceAccountData(stream)).CreateScoped(Scope);
-    });
+    }
 
     public async Task NotifyAsync(string url, IndexingNotificationType type, CancellationToken cancellationToken)
     {

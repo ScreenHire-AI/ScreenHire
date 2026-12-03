@@ -31,7 +31,7 @@ describe('metric card', () => {
   it('shows the value and a signed change, green when it is good', async () => {
     render(WithTooltips, { props: { component: MetricCard, props: { icon: UsersIcon, title: 'Applicants this week', value: '16', change: 7, period: 'last week', better: 'up', points, href: '#report' } } });
 
-    const card = screen.getByRole('link', { name: 'Applicants this week: 16, up 7 on last week' });
+    const card = screen.getByRole('link', { name: 'Applicants this week, +7 vs last week: 16' });
     expect(card).toHaveAttribute('href', '#report');
     expect(card.querySelector('[data-metric-change]')).toHaveClass('text-status-clear');
     expect(card.querySelector('[data-metric-change]')).toHaveTextContent('+7 vs last week');
@@ -42,7 +42,7 @@ describe('metric card', () => {
   it('turns amber when the change needs a look, decided by the metric', () => {
     render(WithTooltips, { props: { component: MetricCard, props: { icon: UsersIcon, title: 'Overdue now', value: '3', change: 2, period: 'last week', better: 'down', points } } });
 
-    const card = screen.getByRole('group', { name: 'Overdue now: 3, up 2 on last week' });
+    const card = screen.getByRole('group', { name: 'Overdue now, +2 vs last week: 3' });
     expect(card.querySelector('[data-metric-change]')).toHaveClass('text-status-review');
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
   });
@@ -63,7 +63,7 @@ describe('metric card', () => {
   it('reads a point out on focus and on tap when the card has no report to open', async () => {
     render(WithTooltips, { props: { component: MetricCard, props: { icon: UsersIcon, title: 'Overdue now', value: '3', change: 2, period: 'last week', better: 'down', points } } });
 
-    const card = screen.getByRole('group', { name: 'Overdue now: 3, up 2 on last week' });
+    const card = screen.getByRole('group', { name: 'Overdue now, +2 vs last week: 3' });
     expect(card).toHaveAttribute('tabindex', '0');
     await fireEvent.focus(card);
     expect(card.querySelector('[data-metric-readout]')).toHaveTextContent('Week 12: 16');

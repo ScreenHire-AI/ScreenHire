@@ -6,5 +6,5 @@
  */
 
 export type ListJobBoardJobsParams = {
-content?: boolean;
+  content?: boolean;
 };

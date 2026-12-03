@@ -3,7 +3,7 @@
   import { createListEmailTemplates } from '@screenhire/api-client/svelte-query';
   import { Background, Panel, SvelteFlow, type Edge } from '@xyflow/svelte';
   import { untrack } from 'svelte';
-  import '@xyflow/svelte/dist/style.css';
+  import '@xyflow/svelte/style.css';
   import { Button } from '#lib/components/ui/button/index.js';
   import { preferences } from '#lib/preferences.svelte.js';
   import { emailTemplateNames } from '#lib/workflow.js';
@@ -128,7 +128,7 @@
     {edgeTypes}
     {initialViewport}
     proOptions={{ hideAttribution: true }}
-    colorMode={preferences.theme}
+    forceColorMode={preferences.theme}
     panOnScroll
     nodesDraggable={false}
     nodesConnectable={Boolean(editing)}

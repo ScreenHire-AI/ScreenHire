@@ -385,6 +385,7 @@ describe('reports page', () => {
     await screen.findByRole('region', { name: 'Hiring funnel' });
     await fireEvent.click(screen.getByRole('button', { name: 'Dates: Last 30 days' }));
 
+    expect(await screen.findByRole('dialog', { name: 'Dates' })).toBeInTheDocument();
     await fireEvent.input(await screen.findByLabelText('From'), { target: { value: '2026-10-20' } });
     await fireEvent.input(screen.getByLabelText('To'), { target: { value: '2026-10-01' } });
     await fireEvent.click(screen.getByRole('button', { name: 'Apply' }));

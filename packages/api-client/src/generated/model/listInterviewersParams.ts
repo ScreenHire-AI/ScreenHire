@@ -6,5 +6,5 @@
  */
 
 export type ListInterviewersParams = {
-jobId: string;
+  jobId: string;
 };

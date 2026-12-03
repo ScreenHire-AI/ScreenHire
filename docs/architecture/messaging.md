@@ -20,7 +20,7 @@ sources:
 ---
 # Messaging and background work
 
-Background work, domain events and scheduled jobs run on Wolverine 6.51 (MIT, ADR-0008) with Postgres as the only
+Background work, domain events and scheduled jobs run on Wolverine 6.67 (MIT, ADR-0008) with Postgres as the only
 infrastructure: no broker. A message published with a data change commits in the same transaction as that change,
 and the worker handles it once. The setup lives in one place,
 [`ScreenHireMessaging`](../../src/ScreenHire.Application/Messaging/ScreenHireMessaging.cs), and the `/add-message`
@@ -51,7 +51,9 @@ API (publishes; handles tenant events only)  Postgres (screenhire database)     
 Wolverine's Postgres transport polls queue tables; it does not use `LISTEN/NOTIFY`. An idle listener waits
 `ScheduledJobPollingTime` (5 s) between polls by default, and every hop of a chain of events waits one poll, so both
 listeners poll faster: the worker every `MessagingSettings.WorkerPollingInterval` and the API's `realtime` listener
-every `RealtimePollingInterval` (250 ms each). That is four small queries a second per listener while idle.
+every `RealtimePollingInterval` (250 ms each). That is four small queries a second per listener while idle. The loop
+that moves a queue's due scheduled rows in and deletes expired ones runs apart from it, every
+`QueueScheduledPollingInterval` (1 s).
 
 The API never runs background work. That is deliberate: a message published while the worker is down waits in the
 queue table and runs when the worker comes back. The one thing the API handles is a tenant event on the `realtime`
@@ -241,7 +243,10 @@ nothing.
   OAuth client registrations nobody approved within a day, then fans out per organization to delete codes and tokens a day past their
   expiry ([oauth-server.md](oauth-server.md)). Saved candidates have no sweep: they have no end date
   ([saved candidates](talent-pool.md)).
-  A schedule faster than every five seconds is refused.
+  A schedule whose shortest gap is under 15 minutes (`ReportOpenJobs`, `ReconcileJobPostings`,
+  `DispatchIndexingNotifications`) runs on a timer agent of its own: it publishes each occurrence when it falls due,
+  writes no tracking row, and skips an occurrence missed while no worker runs. Every other schedule keeps its next
+  occurrence in the inbox and a row in `wolverine_recurring_messages`.
 - **Job distribution** ([job-distribution.md](job-distribution.md) §5) uses both. A push board's answer schedules
   `ReconcileJobPosting` for the time the board gave, as a cascading message (`OutgoingMessages.Schedule`). Two
   recurring messages back it up: `ReconcileJobPostings` every five minutes and `DispatchIndexingNotifications` every
@@ -277,7 +282,7 @@ counter in process; no test reads them back from the dashboard.
 | `WorkerMessagingTests` | through the running API and worker: an event commits with its job and is handled once; no second event for a no-op; a message published while the worker is stopped is handled after it restarts. Runs in the non-parallel `WorkerLifecycle` collection because it stops the worker. |
 | `OutboxTests` | with the API's publishing setup in a private schema: a change and its message commit together, and a failed `SaveChanges` sends nothing |
 | `DeadLetterTests` | with the worker's setup in a private schema and short delays: retries with backoff, then the dead-letter table, the error log, the trace event and the counter; and the production shape, where a scheduled retry follows the in-process retries |
-| `RecurringMessageTests` | `ReportOpenJobs` is registered every five minutes, tracked durably, and its handler runs when triggered |
+| `RecurringMessageTests` | `ReportOpenJobs` is registered every five minutes on a timer agent, and its handler runs when triggered; the daily sweeps are tracked durably |
 | `Automations/AutomationEmailTests` | the workflow engine through the running stack: entering a stage sends the configured email (read back from Mailpit), and replaying the same `ApplicationMoved` sends nothing twice |
 | `Automations/TimeElapsedTests` | entering a stage schedules a durable timer; the timer runs its automation when it fires, and a timer from a stage entry the application has left does nothing |
 | `Webhooks/WebhookSubscriptionTests` | webhook subscriptions through the running stack, with a receiver on loopback (`WebhookReceiver`): signed deliveries with ids only, secret rotation, retries with backoff, replay, automatic disabling and re-enabling, tenant isolation, URL and event validation |

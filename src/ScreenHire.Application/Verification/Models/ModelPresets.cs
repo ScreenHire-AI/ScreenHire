@@ -12,27 +12,17 @@ public enum ModelProtocol
     OpenAi,
 }
 
-/// <summary>How the key is sent.</summary>
-public enum ModelAuth
-{
-    /// <summary>Anthropic's <c>x-api-key</c> header.</summary>
-    XApiKey,
-
-    /// <summary>An <c>Authorization: Bearer</c> header, which every OpenAI-protocol provider here accepts for an API key.</summary>
-    Bearer,
-}
-
 /// <summary>
-/// What a provider preset fills in for the person: the address and the way the key is sent. The person enters the key; the
-/// model list comes from the provider's own models endpoint at run time, never from code.
+/// What a provider preset fills in for the person: the address. The person enters the key, which every provider here takes
+/// as an <c>Authorization: Bearer</c> header (Anthropic's SDK sends it that way from version 13); the model list comes from
+/// the provider's own models endpoint at run time, never from code.
 /// </summary>
 /// <param name="Provider">The preset.</param>
 /// <param name="Protocol">How the provider speaks.</param>
-/// <param name="Auth">How the key is sent.</param>
 /// <param name="BaseUrl">The fixed address, or null when the person enters it.</param>
 /// <param name="BaseUrlEditable">Whether the person enters the address (Azure OpenAI's resource, or any other endpoint).</param>
 /// <param name="ListsModels">Whether the provider's models endpoint lists what the key can use. Azure lists base models, not the deployments a key calls.</param>
-public sealed record ModelPreset(ModelProvider Provider, ModelProtocol Protocol, ModelAuth Auth, string? BaseUrl, bool BaseUrlEditable, bool ListsModels);
+public sealed record ModelPreset(ModelProvider Provider, ModelProtocol Protocol, string? BaseUrl, bool BaseUrlEditable, bool ListsModels);
 
 /// <summary>
 /// The provider presets (docs/architecture/ai-usage.md, "Providers"). A fixed address is the provider's public API address,
@@ -45,12 +35,12 @@ public static class ModelPresets
 
     public static IReadOnlyList<ModelPreset> All { get; } =
     [
-        new(ModelProvider.Anthropic, ModelProtocol.Anthropic, ModelAuth.XApiKey, null, false, true),
-        new(ModelProvider.OpenAi, ModelProtocol.OpenAi, ModelAuth.Bearer, "https://api.openai.com/v1", false, true),
-        new(ModelProvider.OpenRouter, ModelProtocol.OpenAi, ModelAuth.Bearer, "https://openrouter.ai/api/v1", false, true),
-        new(ModelProvider.AzureOpenAi, ModelProtocol.OpenAi, ModelAuth.Bearer, null, true, false),
-        new(ModelProvider.Gemini, ModelProtocol.OpenAi, ModelAuth.Bearer, "https://generativelanguage.googleapis.com/v1beta/openai", false, true),
-        new(ModelProvider.OpenAiCompatible, ModelProtocol.OpenAi, ModelAuth.Bearer, null, true, true),
+        new(ModelProvider.Anthropic, ModelProtocol.Anthropic, null, false, true),
+        new(ModelProvider.OpenAi, ModelProtocol.OpenAi, "https://api.openai.com/v1", false, true),
+        new(ModelProvider.OpenRouter, ModelProtocol.OpenAi, "https://openrouter.ai/api/v1", false, true),
+        new(ModelProvider.AzureOpenAi, ModelProtocol.OpenAi, null, true, false),
+        new(ModelProvider.Gemini, ModelProtocol.OpenAi, "https://generativelanguage.googleapis.com/v1beta/openai", false, true),
+        new(ModelProvider.OpenAiCompatible, ModelProtocol.OpenAi, null, true, true),
     ];
 
     public static ModelPreset For(ModelProvider provider) =>

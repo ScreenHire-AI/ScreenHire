@@ -118,6 +118,7 @@ describe('roles page', () => {
     const builtIn = await openMenu('Actions for Viewer');
     expect(within(builtIn).queryByRole('menuitem', { name: 'Delete role' })).not.toBeInTheDocument();
     await fireEvent.keyDown(builtIn, { key: 'Escape' });
+    await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument());
 
     const menu = await openMenu('Actions for Interviewer');
     await fireEvent.click(within(menu).getByRole('menuitem', { name: 'Delete role' }));

@@ -7,5 +7,5 @@
 import type { BillingPortalIntent } from './billingPortalIntent.ts';
 
 export type OpenBillingPortalParams = {
-intent?: BillingPortalIntent;
+  intent?: BillingPortalIntent;
 };

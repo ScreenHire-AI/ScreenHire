@@ -68,7 +68,9 @@
 
   const tone = $derived(change === 0 ? 'text-muted-foreground' : change > 0 === (better === 'up') ? 'text-status-clear' : 'text-status-review');
   const signed = $derived(change > 0 ? `+${change}` : `${change}`);
-  const summary = $derived(`${title}: ${value}, ${change === 0 ? 'no change' : `${change > 0 ? 'up' : 'down'} ${Math.abs(change)}`} on ${period}`);
+  // The name holds the card's visible words in their order, so a person using speech input can say what they see (WCAG
+  // 2.5.3, Label in Name).
+  const summary = $derived(`${title}, ${signed} vs ${period}: ${value}`);
 
   let pointed = $state<number | null>(null);
   let focused = $state(false);

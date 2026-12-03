@@ -61,9 +61,8 @@ subsystem.
   tasks; its dev server owns :5173 and Electron owns other local ports). Stop only what you started — via the tool that
   started it, or a PID whose full command line you have checked points at this repo — and remove containers by exact
   name after checking their Aspire labels. Never TaskStop a running `pnpm verify:fast`, test run or `pnpm verify`:
-  on Windows its tree keeps running.
-  Aspire's teardown on Windows can also kill an unrelated process whose launcher has exited; see "Processes on the
-  dev machine" in [`docs/process/board-pipeline.md`](docs/process/board-pipeline.md).
+  on Windows its tree keeps running. See "Processes on the dev machine" in
+  [`docs/process/board-pipeline.md`](docs/process/board-pipeline.md).
 - Build / check: `pnpm build` (= `dotnet build ScreenHire.slnx` + `pnpm -r build`), `pnpm check` (svelte-check
   `--fail-on-warnings`, astro check, tsc), and, for the owner only (see "When to run tests locally" below),
   `pnpm -r --if-present test` (Vitest) and `dotnet test --solution

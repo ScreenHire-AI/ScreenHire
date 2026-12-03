@@ -1,28 +1,28 @@
 @description('The location for the resource(s) to be deployed.')
 param location string = resourceGroup().location
 
-resource storage 'Microsoft.Storage/storageAccounts@2024-01-01' = {
+resource storage 'Microsoft.Storage/storageAccounts@2026-06-01' = {
   name: take('storage${uniqueString(resourceGroup().id)}', 24)
-  kind: 'StorageV2'
-  location: location
-  sku: {
-    name: 'Standard_LRS'
+  tags: {
+    'aspire-resource-name': 'storage'
   }
+  location: location
   properties: {
-    accessTier: 'Hot'
-    allowSharedKeyAccess: false
     isHnsEnabled: false
     minimumTlsVersion: 'TLS1_2'
+    allowSharedKeyAccess: false
+    accessTier: 'Hot'
     networkAcls: {
       defaultAction: 'Allow'
     }
   }
-  tags: {
-    'aspire-resource-name': 'storage'
+  sku: {
+    name: 'Standard_LRS'
   }
+  kind: 'StorageV2'
 }
 
-resource blobs 'Microsoft.Storage/storageAccounts/blobServices@2024-01-01' = {
+resource blobs 'Microsoft.Storage/storageAccounts/blobServices@2026-06-01' = {
   name: 'default'
   properties: {
     cors: {
@@ -50,27 +50,27 @@ resource blobs 'Microsoft.Storage/storageAccounts/blobServices@2024-01-01' = {
   parent: storage
 }
 
-resource applicant_uploads 'Microsoft.Storage/storageAccounts/blobServices/containers@2024-01-01' = {
+resource applicant_uploads 'Microsoft.Storage/storageAccounts/blobServices/containers@2026-06-01' = {
   name: 'applicant-uploads'
   parent: blobs
 }
 
-resource brand_images 'Microsoft.Storage/storageAccounts/blobServices/containers@2024-01-01' = {
+resource brand_images 'Microsoft.Storage/storageAccounts/blobServices/containers@2026-06-01' = {
   name: 'brand-images'
   parent: blobs
 }
 
-resource heading_fonts 'Microsoft.Storage/storageAccounts/blobServices/containers@2024-01-01' = {
+resource heading_fonts 'Microsoft.Storage/storageAccounts/blobServices/containers@2026-06-01' = {
   name: 'heading-fonts'
   parent: blobs
 }
 
-resource email_attachments 'Microsoft.Storage/storageAccounts/blobServices/containers@2024-01-01' = {
+resource email_attachments 'Microsoft.Storage/storageAccounts/blobServices/containers@2026-06-01' = {
   name: 'email-attachments'
   parent: blobs
 }
 
-resource data_exports 'Microsoft.Storage/storageAccounts/blobServices/containers@2024-01-01' = {
+resource data_exports 'Microsoft.Storage/storageAccounts/blobServices/containers@2026-06-01' = {
   name: 'data-exports'
   parent: blobs
 }

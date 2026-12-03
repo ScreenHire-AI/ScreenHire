@@ -1,9 +1,8 @@
 import { clsx, type ClassValue } from 'clsx';
-import { extendTailwindMerge } from 'tailwind-merge';
-import { createTV } from 'tailwind-variants';
+import { createTV, extendTailwindMerge } from 'tailwind-variants/config';
 
 /**
- * The type scale's `--text-*` names in @screenhire/ui. tailwind-merge reads an unknown `text-*` class as a colour, so
+ * The type scale's `--text-*` names in @screenhire/ui. The merge tables in tailwind-variants read an unknown `text-*` class as a colour, so
  * without them `cn('text-caption text-muted-foreground')` would drop the size. A test keeps this list in step.
  */
 export const typeScale = ['page-title', 'panel-title', 'metric', 'heading', 'body', 'reading', 'caption', 'code', 'candidate-body', 'candidate-input', 'candidate-hint', 'candidate-title', 'display', 'section', 'band', 'figure', 'price'];

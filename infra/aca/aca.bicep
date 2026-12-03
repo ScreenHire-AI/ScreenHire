@@ -74,3 +74,5 @@ output AZURE_CONTAINER_APPS_ENVIRONMENT_NAME string = aca.name
 output AZURE_CONTAINER_APPS_ENVIRONMENT_ID string = aca.id
 
 output AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN string = aca.properties.defaultDomain
+
+output AZURE_CONTAINER_APPS_ENVIRONMENT_LOCATION string = toLower(replace(aca.location, ' ', ''))

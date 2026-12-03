@@ -152,13 +152,13 @@ app.MapDefaultEndpoints();
 app.MapOpenApi().AllowAnonymous();
 // The API reference (Scalar, /scalar) is public in every environment: it documents the public API and holds no data. The
 // dashboard's API keys and Webhooks pages link to it. Being public, it calls no third party: Scalar's defaults would send
-// usage telemetry, load fonts from Scalar's CDN and offer Scalar's hosted AI chat and MCP server on our API. It shows the
+// usage telemetry and offer Scalar's hosted AI chat and MCP server on our API (from Scalar 3 it loads no web fonts). It shows the
 // public document, what a key can call (ApiDocuments), with this deployment's API address as the server.
 app.MapScalarApiReference((options, context) => options
         .WithTitle(ApiDocuments.Title)
         .AddDocument(ApiDocuments.Public, ApiDocuments.Title)
         .AddServer(context.RequestServices.GetRequiredService<IOptions<DomainOptions>>().Value.GetApiOrigin().ToString().TrimEnd('/'))
-        .DisableTelemetry().DisableDefaultFonts().DisableAgent().DisableMcp())
+        .DisableTelemetry().DisableAgent().DisableMcp())
     .AllowAnonymous();
 // The MCP tools reference, beside it and public for the same reason (McpToolsPage).
 app.MapMcpToolsPage();

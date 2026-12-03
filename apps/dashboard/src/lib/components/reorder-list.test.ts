@@ -16,6 +16,7 @@ describe('reorder grip', () => {
     await fireEvent.click(grip('Your CV'));
     expect((await screen.findAllByRole('menuitem')).map((item) => item.textContent?.trim())).toEqual(['Move down', 'Move to bottom']);
     await fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
+    await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
 
     await fireEvent.click(grip('Right to work'));
     expect((await screen.findAllByRole('menuitem')).map((item) => item.textContent?.trim())).toEqual(['Move up', 'Move down', 'Move to top', 'Move to bottom']);
@@ -28,6 +29,7 @@ describe('reorder grip', () => {
     await fireEvent.click(grip('Your CV'));
     expect((await screen.findAllByRole('menuitem')).map((item) => item.textContent?.trim())).toEqual(['Move right', 'Move to end']);
     await fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
+    await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
 
     await fireEvent.click(grip('Right to work'));
     expect((await screen.findAllByRole('menuitem')).map((item) => item.textContent?.trim())).toEqual(['Move left', 'Move right', 'Move to start', 'Move to end']);
@@ -79,6 +81,7 @@ describe('reorder grip', () => {
     await fireEvent.keyDown(document.activeElement!, { key: 'ArrowUp' });
     await waitFor(() => expect(names('Questions')).toEqual(['Right to work', 'Your CV', 'Notice period']));
     await fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
+    await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
   });
 
   it('keeps two lists apart: moving in one never changes the other', async () => {

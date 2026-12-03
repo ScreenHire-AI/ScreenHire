@@ -6,5 +6,5 @@
  */
 
 export type SearchParams = {
-q?: string;
+  q?: string;
 };

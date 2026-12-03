@@ -101,7 +101,7 @@ describe('confirming a move', () => {
 
     await waitFor(() => expect(screen.getByTestId('moved-one')).toHaveTextContent('moved'));
     expect(posted).toEqual([casey.id]);
-    expect(screen.queryByRole('dialog')).toBeNull();
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 
   it('does nothing on Cancel, and says the move did not happen', async () => {
@@ -153,7 +153,7 @@ describe('confirming a move', () => {
     let opener: HTMLButtonElement | undefined;
     const posted = stubJob([email], async () => {
       await waitFor(() => expect(document.activeElement).toBe(opener));
-      // A browser drops the focus from a button it disables; jsdom keeps it, so the test drops it first.
+      // A browser drops the focus from a button it disables. jsdom 31 does too, but a task later, so the test drops it first.
       opener!.blur();
       opener!.disabled = true;
       setTimeout(() => (opener!.disabled = false), 20);
@@ -183,7 +183,7 @@ describe('confirming a move', () => {
 
     await waitFor(() => expect(screen.getByTestId('moved-one')).toHaveTextContent('moved'));
     expect(posted).toEqual([casey.id]);
-    expect(screen.queryByRole('dialog')).toBeNull();
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 
   it('moves at once, saying nothing of checks, when only a check-driven automation runs there (ADR-0004)', async () => {
@@ -230,7 +230,7 @@ describe('confirming a move', () => {
     await fireEvent.click(within(dialog).getByRole('button', { name: 'Move' }));
 
     await waitFor(() => expect(posted).toHaveLength(3));
-    expect(screen.queryByRole('dialog')).toBeNull();
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 
   it('keeps every application selected when a bulk move is cancelled', async () => {

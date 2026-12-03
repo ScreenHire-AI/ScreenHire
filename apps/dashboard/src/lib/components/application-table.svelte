@@ -179,10 +179,10 @@
     estimateSize: () => candidateRowHeight,
     overscan: 8,
   });
-  // The store adapter does not track getter options, so push the row count and the scroll element.
+  // The store adapter does not track getter options, so push the row count and the scroll element. A partial update
+  // keeps the options the virtualizer was created with.
   $effect(() => {
     get(virtualizer).setOptions({
-      ...get(virtualizer).options,
       count: rows.length,
       getScrollElement: () => scrollElement ?? null,
       getItemKey: (index) => rows[index]?.id ?? index,

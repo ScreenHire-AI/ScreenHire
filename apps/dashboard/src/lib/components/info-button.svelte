@@ -44,6 +44,7 @@
     <InfoIcon aria-hidden="true" />
   </Popover.Trigger>
   <Popover.Content
+    aria-label={label}
     side="top"
     trapFocus={false}
     onOpenAutoFocus={(event) => event.preventDefault()}

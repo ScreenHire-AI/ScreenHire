@@ -646,6 +646,7 @@ describe('team page', () => {
       expect(within(sheet).getByText(/Changing the team later changes no job/)).toBeInTheDocument();
       await fireEvent.input(within(sheet).getByLabelText('Name'), { target: { value: '  Front of house ' } });
       await fireEvent.click(within(sheet).getByRole('button', { name: 'Add a person' }));
+      expect(await screen.findByRole('dialog', { name: 'Search people' })).toBeInTheDocument();
       await fireEvent.click(await pickerOption(/Casey Morgan/));
       expect(await within(sheet).findByText('Casey Morgan')).toBeInTheDocument();
       await fireEvent.click(within(sheet).getByRole('button', { name: 'Add team' }));

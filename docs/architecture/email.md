@@ -138,7 +138,8 @@ carries, and a template cannot add one. The rendered subject is one line, cut at
   the meeting, in lower case (`trial shift`, `interview` when the stage names none). A candidate from before the apply form asked for two names has their whole
   name as `firstName` and an empty `lastName`. The built-in templates greet the candidate by `firstName`.
 - Tags: `if`, `unless`, `case` and comments. No `assign`, `for`, `include`, `render`, `raw` or other tags, and no ranges, so a
-  template cannot loop or read anything beyond its values. Rendering also has a step limit.
+  template cannot loop or read anything beyond its values. Rendering also has limits on steps (10,000), output
+  (200,000 characters) and collection size, and a template that hits one, or nests too deep, fails Validate.
 - Filters: `capitalize`, `default`, `downcase`, `strip`, `truncate`, `upcase`.
 - The rejection email must use `{{ reason }}`: a `Reject` action's reason goes into it, and the candidate must be told
   why (workflow-engine.md §2).

@@ -6,6 +6,6 @@
  */
 
 export type GetJobHistoryParams = {
-before?: string;
-limit?: number;
+  before?: string;
+  limit?: number;
 };
